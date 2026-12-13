@@ -848,9 +848,11 @@ export const MainWindow: React.FC<MainWindowProps> = ({
               {/* Shuffle Toggle + LED */}
               <button
                 type="button"
+                aria-pressed={shuffle}
+                onPointerDown={(e) => e.stopPropagation()}
                 onClick={onToggleShuffle}
                 title="Riproduzione Casuale / Shuffle (S)"
-                className="winamp-btn-classic flex items-center gap-1 cursor-pointer"
+                className="winamp-btn-classic flex items-center gap-1 cursor-pointer touch-manipulation"
               >
                 <span
                   className="font-winamp-pixel text-[6.5px] px-[4px] h-[16px] flex items-center justify-center font-bold"
@@ -875,9 +877,11 @@ export const MainWindow: React.FC<MainWindowProps> = ({
               {/* Repeat Toggle + LED */}
               <button
                 type="button"
+                aria-pressed={repeat}
+                onPointerDown={(e) => e.stopPropagation()}
                 onClick={onToggleRepeat}
                 title="Ripeti Playlist / Repeat (R)"
-                className="winamp-btn-classic flex items-center gap-1 cursor-pointer"
+                className="winamp-btn-classic flex items-center gap-1 cursor-pointer touch-manipulation"
               >
                 <span
                   className="text-[9px] w-[16px] h-[16px] flex items-center justify-center font-bold"

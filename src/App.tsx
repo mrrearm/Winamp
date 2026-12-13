@@ -20,6 +20,7 @@ import {
   deleteStoredAudioById,
   getAllSavedPlaylists,
   getAllStoredAudio,
+  getAudioBlobById,
   hydrateTracksFromDb,
   loadCurrentSession,
   markAudioPlayed,
@@ -31,6 +32,7 @@ import {
   updateStoredAudioMeta,
 } from './storage/audioDb';
 import { EqPreset, Track, VisualizerMode, WindowId, WindowPosition } from './types/winamp';
+import { findBestTrackMatch, parsePlaylistFile } from './utils/m3uParser';
 import { Menu, Upload, X } from 'lucide-react';
 
 const STORAGE_KEY = 'winamp_online_prefs_v2';
@@ -246,6 +248,10 @@ export default function App() {
   const currentTrackIdRef = useRef<string | null>(currentTrackId);
   const shuffleRef = useRef<boolean>(shuffle);
   const repeatRef = useRef<boolean>(repeat);
+  const playedInShuffleRef = useRef<Set<string>>(new Set());
+  const onEndedHandlerRef = useRef<() => void>(() => {});
+  const handleImportM3uRef = useRef<((file: File) => Promise<void>) | null>(null);
+  const pendingM3uFileRef = useRef<File | null>(null);
 
   tracksRef.current = tracks;
   currentTrackIdRef.current = currentTrackId;
@@ -387,6 +393,9 @@ export default function App() {
       const target = tracksRef.current.find((t) => t.id === id);
       if (!target || !engineRef.current) return;
 
+      // Update ref synchronously so back-to-back Next / Shuffle / Ended events never read stale track ID
+      currentTrackIdRef.current = target.id;
+      playedInShuffleRef.current.add(target.id);
       setCurrentTrackId(target.id);
       setSelectedTrackIds([target.id]);
       setCurrentTime(0);
@@ -419,6 +428,17 @@ export default function App() {
           setTickerOverride('DECODING AUDIO...');
           playUrl = await getDemoTrackBlobUrl(target.demoKey, target.duration);
           setTickerOverride(null);
+        } else if (target.sourceType === 'file') {
+          const cachedUrl = blobUrlCacheRef.current.get(target.id);
+          if (cachedUrl) {
+            playUrl = cachedUrl;
+          } else if (!playUrl) {
+            const blob = await getAudioBlobById(target.id);
+            if (blob) {
+              playUrl = URL.createObjectURL(blob);
+              blobUrlCacheRef.current.set(target.id, playUrl);
+            }
+          }
         }
         if (playUrl) {
           await engineRef.current.loadAndPlay(playUrl, target.sourceType === 'url');
@@ -437,12 +457,36 @@ export default function App() {
       if (list.length === 0) return;
 
       const idx = list.findIndex((t) => t.id === currentTrackIdRef.current);
-      if (shuffleRef.current && list.length > 1) {
-        let nextIdx = idx;
-        while (nextIdx === idx) {
-          nextIdx = Math.floor(Math.random() * list.length);
+
+      if (shuffleRef.current) {
+        if (list.length === 1) {
+          if (repeatRef.current || !autoAdvance) {
+            void playTrackById(list[0].id);
+          } else {
+            engineRef.current?.stop();
+          }
+          return;
         }
-        void playTrackById(list[nextIdx].id);
+
+        // Pick from tracks not yet played in this shuffle cycle
+        const currentId = currentTrackIdRef.current;
+        if (currentId) playedInShuffleRef.current.add(currentId);
+        let unplayed = list.filter((t) => !playedInShuffleRef.current.has(t.id));
+
+        if (unplayed.length === 0) {
+          if (!repeatRef.current && autoAdvance) {
+            playedInShuffleRef.current.clear();
+            engineRef.current?.stop();
+            return;
+          }
+          // Start a fresh shuffle cycle avoiding immediate repeat of the track that just finished
+          playedInShuffleRef.current.clear();
+          unplayed = list.filter((t) => t.id !== currentId);
+          if (unplayed.length === 0) unplayed = list;
+        }
+
+        const chosen = unplayed[Math.floor(Math.random() * unplayed.length)];
+        void playTrackById(chosen.id);
         return;
       }
 
@@ -466,6 +510,35 @@ export default function App() {
     void playTrackById(list[prevIdx].id);
   }, [playTrackById]);
 
+  // Always keep onEnded pointing to the freshest playNextTrack closure
+  onEndedHandlerRef.current = () => playNextTrack(true);
+
+  const handleToggleShuffle = useCallback(() => {
+    setShuffle((prev) => {
+      const next = !prev;
+      shuffleRef.current = next;
+      playedInShuffleRef.current.clear();
+      if (currentTrackIdRef.current) {
+        playedInShuffleRef.current.add(currentTrackIdRef.current);
+      }
+      setTickerOverride(next ? 'SHUFFLE: ON' : 'SHUFFLE: OFF');
+      window.setTimeout(() => setTickerOverride(null), 900);
+      flashToast(next ? 'Riproduzione casuale (Shuffle) attivata' : 'Riproduzione casuale disattivata');
+      return next;
+    });
+  }, [flashToast]);
+
+  const handleToggleRepeat = useCallback(() => {
+    setRepeat((prev) => {
+      const next = !prev;
+      repeatRef.current = next;
+      setTickerOverride(next ? 'REPEAT: ON' : 'REPEAT: OFF');
+      window.setTimeout(() => setTickerOverride(null), 900);
+      flashToast(next ? 'Ripeti playlist (Repeat) attivato' : 'Ripeti playlist disattivato');
+      return next;
+    });
+  }, [flashToast]);
+
   // Initialize singleton Web Audio Engine once
   useEffect(() => {
     const engine = new WinampAudioEngine({
@@ -474,7 +547,7 @@ export default function App() {
         if (dur > 0) setDuration(dur);
       },
       onEnded: () => {
-        playNextTrack(true);
+        onEndedHandlerRef.current();
       },
       onPlayStateChange: (state) => {
         setPlayState(state);
@@ -628,19 +701,31 @@ export default function App() {
     };
   }, [handlePlay, handlePause, handleStop, handleSeek, playNextTrack, playPrevTrack, playState]);
 
-  // Import local audio files & save them persistently in IndexedDB!
+  // Import local audio files (& optional .m3u/.m3u8/.pls playlists) and save MP3s persistently in IndexedDB
   const handleAddAudioFiles = useCallback(
     async (fileList: FileList | File[]) => {
-      const files = Array.from(fileList).filter(
-        (f) => f.type.startsWith('audio/') || /\.(mp3|wav|ogg|flac|m4a|aac|webm)$/i.test(f.name)
+      const allFiles = Array.from(fileList);
+      const playlistFiles = allFiles.filter(
+        (f) =>
+          /\.(m3u8?|pls)$/i.test(f.name) ||
+          f.type === 'audio/x-mpegurl' ||
+          f.type === 'application/vnd.apple.mpegurl' ||
+          f.type === 'audio/mpegurl' ||
+          f.type === 'audio/x-scpls'
       );
-      if (files.length === 0) {
-        flashToast('Nessun file audio supportato (.mp3, .wav, .ogg, .flac, .m4a).');
+      const audioFiles = allFiles.filter(
+        (f) =>
+          !playlistFiles.includes(f) &&
+          (f.type.startsWith('audio/') || /\.(mp3|wav|ogg|flac|m4a|aac|webm)$/i.test(f.name))
+      );
+
+      if (audioFiles.length === 0 && playlistFiles.length === 0) {
+        flashToast('Nessun file audio o playlist supportato (.mp3, .wav, .ogg, .flac, .m4a, .m3u).');
         return;
       }
 
       const newTracks: Track[] = [];
-      for (const file of files) {
+      for (const file of audioFiles) {
         const blobUrl = URL.createObjectURL(file);
         const dur = await readAudioFileDuration(blobUrl);
         const { artist, title } = parseFilenameToTrackMeta(file.name);
@@ -666,8 +751,24 @@ export default function App() {
         newTracks.push(track);
       }
 
-      setTracks((prev) => [...prev, ...newTracks]);
-      await refreshLibraryFromDb();
+      if (newTracks.length > 0) {
+        setTracks((prev) => [...prev, ...newTracks]);
+        await refreshLibraryFromDb();
+      }
+
+      // If a playlist file was dropped/selected (with or without MP3s), import it now so newly saved MP3s relink automatically
+      if (playlistFiles.length > 0 && handleImportM3uRef.current) {
+        await handleImportM3uRef.current(playlistFiles[0]);
+        return;
+      }
+
+      // If a previous .m3u import had missing MP3s on web, auto-relink it now that new MP3s were uploaded
+      if (newTracks.length > 0 && pendingM3uFileRef.current && handleImportM3uRef.current) {
+        const pending = pendingM3uFileRef.current;
+        pendingM3uFileRef.current = null;
+        await handleImportM3uRef.current(pending);
+        return;
+      }
 
       flashToast(
         newTracks.length === 1
@@ -767,81 +868,188 @@ export default function App() {
     [refreshLibraryFromDb, flashToast]
   );
 
-  // Import .M3U playlist — automatically relinks matching uploaded MP3s stored in IndexedDB!
+  // Import .M3U / .M3U8 / .PLS playlist (supports legacy Windows-1252, old Winamp paths, fuzzy matching & Android MediaStore!)
   const handleImportM3u = useCallback(
     async (file: File) => {
-      const text = await file.text();
-      const lines = text.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+      const entries = await parsePlaylistFile(file);
+      if (entries.length === 0) {
+        flashToast(`La playlist ${file.name} non contiene brani leggibili.`);
+        return;
+      }
+
       const storedRecords = await getAllStoredAudio();
-      const byFileName = new Map<string, StoredAudioRecord>();
-      for (const rec of storedRecords) {
-        if (rec.track.fileName) {
-          byFileName.set(rec.track.fileName.toLowerCase(), rec);
+      const storedCandidates = storedRecords.map((rec) => ({
+        item: rec,
+        fileName: rec.track.fileName,
+        artist: rec.track.artist,
+        title: rec.track.title,
+      }));
+      const liveCandidates = tracksRef.current.map((t) => ({
+        item: t,
+        fileName: t.fileName,
+        artist: t.artist,
+        title: t.title,
+      }));
+      const demoCandidates = INITIAL_DEMO_TRACKS.map((d) => ({
+        item: d,
+        fileName: d.fileName,
+        artist: d.artist,
+        title: d.title,
+      }));
+
+      const resolvedSlots: (Track | null)[] = new Array(entries.length).fill(null);
+      const unmatchedForAndroid: Array<{
+        index: number;
+        rawPath: string;
+        fileName: string;
+        extinfTitle: string;
+      }> = [];
+
+      for (let i = 0; i < entries.length; i++) {
+        const entry = entries[i];
+        if (entry.isHttpUrl) {
+          const meta = parseFilenameToTrackMeta(entry.extinfTitle || entry.fileName || 'Stream');
+          resolvedSlots[i] = {
+            id: `m3u-${Date.now()}-${i}-${Math.random().toString(36).slice(2, 6)}`,
+            artist: meta.artist,
+            title: meta.title,
+            album: file.name,
+            year: '2000',
+            genre: 'M3U Stream',
+            duration: entry.durationSec,
+            bitrate: 128,
+            sampleRate: 44,
+            channels: 'STEREO',
+            sourceType: 'url',
+            url: entry.rawPath,
+            fileName: entry.rawPath,
+          };
+          continue;
         }
-      }
 
-      const parsed: Track[] = [];
-      let pendingTitle = '';
-      let pendingDuration = 180;
-
-      for (const line of lines) {
-        if (line.startsWith('#EXTINF:')) {
-          const comma = line.indexOf(',');
-          const durPart = line.slice(8, comma > 0 ? comma : undefined);
-          pendingDuration = Math.max(10, parseInt(durPart, 10) || 180);
-          pendingTitle = comma > 0 ? line.slice(comma + 1).trim() : '';
-        } else if (!line.startsWith('#')) {
-          if (/^https?:\/\//i.test(line)) {
-            const meta = parseFilenameToTrackMeta(pendingTitle || line.split('/').pop() || 'Stream');
-            parsed.push({
-              id: `m3u-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-              artist: meta.artist,
-              title: meta.title,
-              album: file.name,
-              year: '2000',
-              genre: 'M3U Stream',
-              duration: pendingDuration,
-              bitrate: 128,
-              sampleRate: 44,
-              channels: 'STEREO',
-              sourceType: 'url',
-              url: line,
-              fileName: line,
-            });
-          } else {
-            // Try matching against real uploaded MP3 files saved in IndexedDB or built-in demo tracks
-            const baseName = line.split(/[\\/]/).pop()?.toLowerCase() ?? '';
-            const storedMatch = byFileName.get(baseName);
-            if (storedMatch) {
-              let blobUrl = blobUrlCacheRef.current.get(storedMatch.id);
-              if (!blobUrl) {
-                blobUrl = URL.createObjectURL(storedMatch.blob);
-                blobUrlCacheRef.current.set(storedMatch.id, blobUrl);
-              }
-              parsed.push({ ...storedMatch.track, url: blobUrl });
-            } else {
-              const demoMatch = INITIAL_DEMO_TRACKS.find(
-                (d) => d.fileName?.toLowerCase() === baseName
-              );
-              if (demoMatch) parsed.push({ ...demoMatch });
-            }
+        // 1. Match against MP3s saved in IndexedDB (exact, normalized, or fuzzy title/filename)
+        const storedMatch = findBestTrackMatch(entry, storedCandidates);
+        if (storedMatch) {
+          let blobUrl = blobUrlCacheRef.current.get(storedMatch.id);
+          if (!blobUrl) {
+            blobUrl = URL.createObjectURL(storedMatch.blob);
+            blobUrlCacheRef.current.set(storedMatch.id, blobUrl);
           }
-          pendingTitle = '';
-          pendingDuration = 180;
+          resolvedSlots[i] = { ...storedMatch.track, url: blobUrl };
+          continue;
+        }
+
+        // 2. Match against currently loaded tracks in memory
+        const liveMatch = findBestTrackMatch(entry, liveCandidates);
+        if (liveMatch) {
+          resolvedSlots[i] = { ...liveMatch };
+          continue;
+        }
+
+        // 3. Match against built-in demo tracks
+        const demoMatch = findBestTrackMatch(entry, demoCandidates);
+        if (demoMatch) {
+          resolvedSlots[i] = { ...demoMatch };
+          continue;
+        }
+
+        // Queue for native Android MediaStore lookup if available
+        unmatchedForAndroid.push({
+          index: i,
+          rawPath: entry.rawPath,
+          fileName: entry.fileName,
+          extinfTitle: entry.extinfTitle,
+        });
+      }
+
+      // 4. On Android APK, resolve remaining local tracks directly from the phone's MediaStore!
+      if (unmatchedForAndroid.length > 0) {
+        const androidBridge = (
+          window as unknown as {
+            AndroidWinamp?: {
+              resolveLocalAudioTracks?: (entriesJson: string) => string;
+            };
+          }
+        ).AndroidWinamp;
+
+        if (androidBridge?.resolveLocalAudioTracks) {
+          try {
+            const rawResp = androidBridge.resolveLocalAudioTracks(JSON.stringify(unmatchedForAndroid));
+            const matches = JSON.parse(rawResp) as Array<{
+              index: number;
+              mediaId: number;
+              url: string;
+              fileName: string;
+              title: string;
+              artist: string;
+              album: string;
+              durationSec: number;
+            }>;
+
+            for (const m of matches) {
+              const entry = entries[m.index];
+              if (!entry || !m.url) continue;
+              const fallbackMeta = parseFilenameToTrackMeta(
+                entry.extinfTitle || m.fileName || entry.fileName || 'Traccia Audio'
+              );
+              resolvedSlots[m.index] = {
+                id: `android-media-${m.mediaId}`,
+                artist: m.artist?.trim() || fallbackMeta.artist,
+                title: m.title?.trim() || fallbackMeta.title,
+                album: m.album?.trim() || 'Telefono Android',
+                year: String(new Date().getFullYear()),
+                genre: 'Audio Telefono',
+                duration: m.durationSec > 0 ? m.durationSec : entry.durationSec,
+                bitrate: 192,
+                sampleRate: 44,
+                channels: 'STEREO',
+                sourceType: 'url',
+                url: m.url,
+                fileName: m.fileName || entry.fileName,
+              };
+            }
+          } catch {
+            // Ignore bridge errors
+          }
         }
       }
+
+      const parsed = resolvedSlots.filter((t): t is Track => t !== null);
 
       if (parsed.length > 0) {
         setTracks(parsed);
+        currentTrackIdRef.current = parsed[0].id;
         setCurrentTrackId(parsed[0].id);
         setSelectedTrackIds([parsed[0].id]);
-        flashToast(`Caricati ${parsed.length} brani reali da ${file.name}`);
+        setDuration(parsed[0].duration);
+
+        // Automatically store imported playlist in "Playlist Salvate" so it never needs to be rebuilt
+        const cleanName = file.name.replace(/\.(m3u8?|pls)$/i, '').trim() || 'Playlist M3U';
+        await saveNamedPlaylist(cleanName, parsed);
+        await refreshLibraryFromDb();
+
+        const missingCount = entries.length - parsed.length;
+        if (missingCount > 0) {
+          pendingM3uFileRef.current = file;
+          flashToast(
+            `Caricati ${parsed.length}/${entries.length} brani da ${file.name} (${missingCount} MP3 non trovati sul dispositivo)`
+          );
+        } else {
+          pendingM3uFileRef.current = null;
+          flashToast(`Playlist “${cleanName}” caricata (${parsed.length} brani)`);
+        }
+        setTimeout(() => void playTrackById(parsed[0].id), 60);
       } else {
-        flashToast('Nessun brano trovato nel file .M3U (carica prima gli MP3 locali o usa URL http).');
+        pendingM3uFileRef.current = file;
+        flashToast(
+          `Nessun MP3 corrispondente trovato per ${file.name} (${entries.length} voci). Carica gli MP3 con "Carica MP3" e la playlist si collegherà in automatico.`
+        );
       }
     },
-    [flashToast]
+    [flashToast, playTrackById, refreshLibraryFromDb]
   );
+
+  handleImportM3uRef.current = handleImportM3u;
 
   // Export M3U playlist — opens dedicated modal with real native <a download>, OS file picker & mobile share
   const handleExportM3u = useCallback(() => {
@@ -1088,9 +1296,9 @@ export default function App() {
       } else if (key === 'l') {
         fileInputRef.current?.click();
       } else if (key === 's') {
-        setShuffle((v) => !v);
+        handleToggleShuffle();
       } else if (key === 'r') {
-        setRepeat((v) => !v);
+        handleToggleRepeat();
       } else if (e.key === 'ArrowUp') {
         e.preventDefault();
         setVolume((v) => {
@@ -1128,6 +1336,8 @@ export default function App() {
     handlePlay,
     handleSeek,
     handleStop,
+    handleToggleRepeat,
+    handleToggleShuffle,
     playNextTrack,
     playPrevTrack,
     selectedTrackIds,
@@ -1178,12 +1388,12 @@ export default function App() {
 
   return (
     <div className="min-h-[100dvh] h-[100dvh] flex flex-col bg-[#0b0f17] text-slate-100 overflow-hidden">
-      {/* Hidden Global Audio File Input */}
+      {/* Hidden Global Audio & Playlist File Input */}
       <input
         ref={fileInputRef}
         type="file"
         multiple
-        accept="audio/*,.mp3,.wav,.ogg,.flac,.m4a,.aac"
+        accept="audio/*,.mp3,.wav,.ogg,.flac,.m4a,.aac,.m3u,.m3u8,.pls"
         className="hidden"
         onChange={(e) => {
           if (e.target.files) void handleAddAudioFiles(e.target.files);
@@ -1468,8 +1678,8 @@ export default function App() {
                   onSeek={handleSeek}
                   onVolumeChange={setVolume}
                   onBalanceChange={setBalance}
-                  onToggleShuffle={() => setShuffle((v) => !v)}
-                  onToggleRepeat={() => setRepeat((v) => !v)}
+                  onToggleShuffle={handleToggleShuffle}
+                  onToggleRepeat={handleToggleRepeat}
                   onToggleEq={() => setShowEq((v) => !v)}
                   onTogglePl={() => setShowPl((v) => !v)}
                   onToggleVis={() => setShowVis((v) => !v)}
@@ -1767,6 +1977,7 @@ export default function App() {
           onAddStoredMp3ToPlaylist={(rec) => void handleAddStoredMp3ToPlaylist(rec)}
           onDeleteStoredMp3={(id) => void handleDeleteStoredMp3(id)}
           onUploadNewFiles={() => fileInputRef.current?.click()}
+          onImportM3uFile={(f) => void handleImportM3u(f)}
           onClose={() => setShowSavedPlaylistsModal(false)}
         />
       )}

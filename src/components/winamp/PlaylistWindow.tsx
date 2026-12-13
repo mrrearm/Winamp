@@ -153,11 +153,11 @@ export const PlaylistWindow: React.FC<PlaylistWindowProps> = ({
         }
       }}
     >
-      {/* Hidden M3U file loader */}
+      {/* Hidden M3U / PLS file loader */}
       <input
         ref={m3uInputRef}
         type="file"
-        accept=".m3u,.m3u8"
+        accept=".m3u,.m3u8,.pls,audio/x-mpegurl,application/vnd.apple.mpegurl,audio/mpegurl,audio/x-scpls,text/plain"
         className="hidden"
         onChange={(e) => {
           const f = e.target.files?.[0];

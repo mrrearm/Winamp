@@ -264,6 +264,7 @@ interface SavedPlaylistsModalProps {
   onAddStoredMp3ToPlaylist: (record: StoredAudioRecord) => void;
   onDeleteStoredMp3: (id: string) => void;
   onUploadNewFiles: () => void;
+  onImportM3uFile?: (file: File) => void;
   onClose: () => void;
 }
 
@@ -278,10 +279,12 @@ export const SavedPlaylistsModal: React.FC<SavedPlaylistsModalProps> = ({
   onAddStoredMp3ToPlaylist,
   onDeleteStoredMp3,
   onUploadNewFiles,
+  onImportM3uFile,
   onClose,
 }) => {
   const [tab, setTab] = useState<'playlists' | 'library'>('playlists');
   const [newName, setNewName] = useState('');
+  const modalM3uInputRef = React.useRef<HTMLInputElement | null>(null);
 
   const sortedStored = [...storedAudioFiles].sort(
     (a, b) => (b.lastPlayedAt ?? b.savedAt) - (a.lastPlayedAt ?? a.savedAt)
@@ -293,14 +296,41 @@ export const SavedPlaylistsModal: React.FC<SavedPlaylistsModalProps> = ({
       maxWidthClass="max-w-lg"
       onClose={onClose}
       footer={
-        <div className="flex items-center justify-between gap-2">
-          <button
-            type="button"
-            onClick={onUploadNewFiles}
-            className="px-3.5 py-2 text-xs font-medium text-blue-300 hover:text-white bg-slate-800 hover:bg-slate-700 rounded-lg cursor-pointer"
-          >
-            + Carica altri MP3
-          </button>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={onUploadNewFiles}
+              className="px-3 py-2 text-xs font-medium text-blue-300 hover:text-white bg-slate-800 hover:bg-slate-700 rounded-lg cursor-pointer"
+            >
+              + Carica MP3
+            </button>
+            {onImportM3uFile && (
+              <>
+                <input
+                  ref={modalM3uInputRef}
+                  type="file"
+                  accept=".m3u,.m3u8,.pls,audio/x-mpegurl,application/vnd.apple.mpegurl,audio/mpegurl,audio/x-scpls,text/plain"
+                  className="hidden"
+                  onChange={(e) => {
+                    const f = e.target.files?.[0];
+                    if (f) {
+                      onImportM3uFile(f);
+                      onClose();
+                    }
+                    e.target.value = '';
+                  }}
+                />
+                <button
+                  type="button"
+                  onClick={() => modalM3uInputRef.current?.click()}
+                  className="px-3 py-2 text-xs font-medium text-emerald-300 hover:text-white bg-slate-800 hover:bg-slate-700 rounded-lg cursor-pointer"
+                >
+                  Importa .M3U
+                </button>
+              </>
+            )}
+          </div>
           <button
             type="button"
             onClick={onClose}

@@ -29,18 +29,33 @@ export class WinampAudioEngine {
   private callbacks: AudioEngineCallbacks;
   private freqBuffer: Uint8Array<ArrayBuffer> = new Uint8Array(new ArrayBuffer(128));
   private waveBuffer: Uint8Array<ArrayBuffer> = new Uint8Array(new ArrayBuffer(256));
+  private playRequestId = 0;
+  private endedFiredForCurrentLoad = false;
 
   constructor(callbacks: AudioEngineCallbacks) {
     this.callbacks = callbacks;
-    this.audio = new Audio();
+    this.audio = document.createElement('audio');
     this.audio.preload = 'auto';
     this.audio.volume = 1;
+    this.audio.setAttribute('playsinline', '');
+    this.audio.style.display = 'none';
+    if (typeof document !== 'undefined' && document.body) {
+      document.body.appendChild(this.audio);
+    }
+
+    const triggerEndedOnce = () => {
+      if (this.endedFiredForCurrentLoad) return;
+      this.endedFiredForCurrentLoad = true;
+      this.callbacks.onEnded();
+    };
 
     this.audio.addEventListener('timeupdate', () => {
-      this.callbacks.onTimeUpdate(
-        this.audio.currentTime || 0,
-        Number.isFinite(this.audio.duration) ? this.audio.duration : 0
-      );
+      const curr = this.audio.currentTime || 0;
+      const dur = Number.isFinite(this.audio.duration) ? this.audio.duration : 0;
+      this.callbacks.onTimeUpdate(curr, dur);
+      if (this.audio.ended) {
+        triggerEndedOnce();
+      }
     });
 
     this.audio.addEventListener('loadedmetadata', () => {
@@ -51,7 +66,7 @@ export class WinampAudioEngine {
     });
 
     this.audio.addEventListener('ended', () => {
-      this.callbacks.onEnded();
+      triggerEndedOnce();
     });
 
     this.audio.addEventListener('error', () => {
@@ -132,11 +147,39 @@ export class WinampAudioEngine {
     });
   }
 
+  private waitForCanPlay(timeoutMs = 4000): Promise<void> {
+    if (this.audio.readyState >= 2) return Promise.resolve();
+    return new Promise((resolve) => {
+      let settled = false;
+      const done = () => {
+        if (settled) return;
+        settled = true;
+        this.audio.removeEventListener('canplay', done);
+        this.audio.removeEventListener('loadeddata', done);
+        this.audio.removeEventListener('error', done);
+        window.clearTimeout(timer);
+        resolve();
+      };
+      this.audio.addEventListener('canplay', done, { once: true });
+      this.audio.addEventListener('loadeddata', done, { once: true });
+      this.audio.addEventListener('error', done, { once: true });
+      const timer = window.setTimeout(done, timeoutMs);
+    });
+  }
+
   async loadAndPlay(url: string, isRemoteUrl = false) {
+    const reqId = ++this.playRequestId;
+    this.endedFiredForCurrentLoad = false;
+
     this.ensureGraph();
     if (this.ctx && this.ctx.state === 'suspended') {
-      await this.ctx.resume();
+      try {
+        await this.ctx.resume();
+      } catch {
+        // Continue attempting HTMLAudioElement playback
+      }
     }
+    if (reqId !== this.playRequestId) return;
 
     if (isRemoteUrl) {
       this.audio.crossOrigin = 'anonymous';
@@ -144,29 +187,65 @@ export class WinampAudioEngine {
       this.audio.removeAttribute('crossorigin');
     }
 
-    if (this.audio.src !== url) {
+    const isSameSrc = this.audio.src === url;
+    if (!isSameSrc) {
+      this.audio.pause();
       this.audio.src = url;
+      this.audio.currentTime = 0;
       this.audio.load();
+    } else {
+      // Always rewind to 0 so Repeat on a 1-track playlist or restarting the current song works reliably
+      this.audio.currentTime = 0;
     }
 
-    try {
-      await this.audio.play();
-      this.callbacks.onPlayStateChange('playing');
-    } catch {
-      this.callbacks.onPlayStateChange('paused');
+    const attemptPlay = async (): Promise<boolean> => {
+      try {
+        if (this.ctx && this.ctx.state === 'suspended') {
+          void this.ctx.resume();
+        }
+        await this.audio.play();
+        return true;
+      } catch {
+        return false;
+      }
+    };
+
+    let started = await attemptPlay();
+    if (reqId !== this.playRequestId) return;
+
+    // On mobile browsers & WebView, calling play() right after load() can reject before buffers are ready — wait for canplay and retry once
+    if (!started) {
+      await this.waitForCanPlay(3500);
+      if (reqId !== this.playRequestId) return;
+      started = await attemptPlay();
+      if (reqId !== this.playRequestId) return;
     }
+
+    this.callbacks.onPlayStateChange(started ? 'playing' : 'paused');
   }
 
   async play() {
     if (!this.audio.src) return;
+    const reqId = ++this.playRequestId;
+    if (this.audio.ended) {
+      this.audio.currentTime = 0;
+      this.endedFiredForCurrentLoad = false;
+    }
     this.ensureGraph();
     if (this.ctx && this.ctx.state === 'suspended') {
-      await this.ctx.resume();
+      try {
+        await this.ctx.resume();
+      } catch {
+        // Ignore resume failure
+      }
     }
+    if (reqId !== this.playRequestId) return;
     try {
       await this.audio.play();
+      if (reqId !== this.playRequestId) return;
       this.callbacks.onPlayStateChange('playing');
     } catch {
+      if (reqId !== this.playRequestId) return;
       this.callbacks.onPlayStateChange('paused');
     }
   }
@@ -181,6 +260,8 @@ export class WinampAudioEngine {
   }
 
   stop() {
+    this.playRequestId++;
+    this.endedFiredForCurrentLoad = false;
     this.audio.pause();
     this.audio.currentTime = 0;
     this.callbacks.onPlayStateChange('stopped');
@@ -191,6 +272,9 @@ export class WinampAudioEngine {
     if (!this.audio.src) return;
     const dur = Number.isFinite(this.audio.duration) ? this.audio.duration : 0;
     const clamped = Math.max(0, Math.min(dur || seconds, seconds));
+    if (dur > 0 && clamped < dur - 0.25) {
+      this.endedFiredForCurrentLoad = false;
+    }
     this.audio.currentTime = clamped;
     this.callbacks.onTimeUpdate(clamped, dur);
   }
@@ -252,8 +336,12 @@ export class WinampAudioEngine {
   }
 
   destroy() {
+    this.playRequestId++;
     this.audio.pause();
     this.audio.src = '';
+    if (this.audio.parentNode) {
+      this.audio.parentNode.removeChild(this.audio);
+    }
     if (this.ctx) {
       void this.ctx.close();
       this.ctx = null;

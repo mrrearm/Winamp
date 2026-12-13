@@ -11,9 +11,6 @@ import android.content.pm.ServiceInfo
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import androidx.core.content.ContextCompat
-import android.media.AudioAttributes
-import android.media.AudioFocusRequest
-import android.media.AudioManager
 import android.os.Build
 import android.os.IBinder
 import android.os.PowerManager
@@ -45,8 +42,6 @@ class MediaPlaybackService : Service() {
 
     private var wakeLock: PowerManager.WakeLock? = null
     private var mediaSession: MediaSessionCompat? = null
-    private var audioManager: AudioManager? = null
-    private var focusRequest: AudioFocusRequest? = null
 
     private var isPlaying = false
     private var currentTitle = "Winamp"
@@ -56,7 +51,6 @@ class MediaPlaybackService : Service() {
     override fun onCreate() {
         super.onCreate()
         createNotificationChannel()
-        audioManager = getSystemService(Context.AUDIO_SERVICE) as AudioManager
 
         mediaSession = MediaSessionCompat(this, "WinampOnlineSession").apply {
             setCallback(object : MediaSessionCompat.Callback() {
@@ -95,7 +89,6 @@ class MediaPlaybackService : Service() {
 
                 if (isPlaying) {
                     acquireWakeLock()
-                    requestAudioFocus()
                     updateMediaSession()
                     startForegroundSafe(buildNotification())
                 } else {
@@ -139,7 +132,6 @@ class MediaPlaybackService : Service() {
 
     private fun stopPlaybackService() {
         releaseWakeLock()
-        abandonAudioFocus()
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
             stopForeground(STOP_FOREGROUND_REMOVE)
         } else {
@@ -167,37 +159,6 @@ class MediaPlaybackService : Service() {
                 wakeLock?.release()
             }
         } catch (_: Exception) {
-        }
-    }
-
-    private fun requestAudioFocus() {
-        val am = audioManager ?: return
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            if (focusRequest == null) {
-                val attrs = AudioAttributes.Builder()
-                    .setUsage(AudioAttributes.USAGE_MEDIA)
-                    .setContentType(AudioAttributes.CONTENT_TYPE_MUSIC)
-                    .build()
-                focusRequest = AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN)
-                    .setAudioAttributes(attrs)
-                    .setOnAudioFocusChangeListener { change ->
-                        if (change == AudioManager.AUDIOFOCUS_LOSS) {
-                            MainActivity.dispatchMediaAction("pause")
-                        }
-                    }
-                    .build()
-            }
-            focusRequest?.let { am.requestAudioFocus(it) }
-        } else {
-            @Suppress("DEPRECATION")
-            am.requestAudioFocus(null, AudioManager.STREAM_MUSIC, AudioManager.AUDIOFOCUS_GAIN)
-        }
-    }
-
-    private fun abandonAudioFocus() {
-        val am = audioManager ?: return
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            focusRequest?.let { am.abandonAudioFocusRequest(it) }
         }
     }
 
@@ -318,7 +279,6 @@ class MediaPlaybackService : Service() {
 
     override fun onDestroy() {
         releaseWakeLock()
-        abandonAudioFocus()
         mediaSession?.isActive = false
         mediaSession?.release()
         super.onDestroy()
