@@ -47,15 +47,25 @@ export function safeDecodeUriComponent(input: string): string {
   }
 }
 
+/** True only for real remote HTTP(S) streams — never for internal Android WebView asset URLs */
+function isRealRemoteHttpUrl(rawPath: string): boolean {
+  if (!/^https?:\/\//i.test(rawPath)) return false;
+  if (/^https?:\/\/appassets\.androidplatform\.net\//i.test(rawPath)) return false;
+  if (/^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?\/local-audio\//i.test(rawPath)) return false;
+  return true;
+}
+
 export function extractBaseFileName(rawPath: string): string {
   let cleaned = rawPath.trim().replace(/^["']|["']$/g, '');
   if (/^file:\/\//i.test(cleaned)) {
     cleaned = cleaned.replace(/^file:\/+/i, '');
   }
   const withoutQuery = cleaned.split(/[?#]/)[0] || cleaned;
-  const parts = withoutQuery.split(/[\\/]/);
-  const last = parts[parts.length - 1] || withoutQuery;
-  return safeDecodeUriComponent(last).trim();
+  // Decode percent-encoding BEFORE splitting so Android content:// URIs (e.g. primary%3AMusic%2Fsong.mp3) extract song.mp3 cleanly
+  const decoded = safeDecodeUriComponent(withoutQuery);
+  const parts = decoded.split(/[\\/:]/).filter(Boolean);
+  const last = parts[parts.length - 1] || decoded;
+  return last.trim();
 }
 
 /** Normalize a track filename or title for resilient fuzzy matching across old .m3u playlists */
@@ -63,13 +73,23 @@ export function normalizeTrackKey(input: string): string {
   let s = safeDecodeUriComponent(input).trim();
   // Strip common audio extensions
   s = s.replace(/\.(mp3|wav|ogg|flac|m4a|aac|webm|wma|opus|aiff|alac)$/i, '');
-  // Normalize accents/diacritics (e.g., è -> e, ° -> space)
+  // Normalize accents/diacritics (e.g., è -> e) and smart quotes
   s = s.normalize('NFD').replace(/[\u0300-\u036f]/g, '');
   s = s.toLowerCase();
-  // Remove trailing duplicate counters like "(1)", "[2]"
+  // Strip generic placeholder artist prefixes
+  s = s.replace(/^(artista sconosciuto|unknown artist)\s*[-–—]\s*/i, '');
+  // Strip leading track numbers like "01. ", "01 - ", "12_"
+  s = s.replace(/^\d{1,3}\s*[\.\-_)]\s+/, '');
+  // Remove common YouTube/download tags
+  s = s.replace(
+    /[\(\[]\s*(official\s*(music\s*)?(video|audio|lyric\s*video|visualizer)|lyrics?|hd|hq|4k|audio|video\s*ufficiale)\s*[\)\]]/gi,
+    ' '
+  );
+  // Remove trailing duplicate counters like "(1)", "[2]", or bare trailing " 1"
   s = s.replace(/\s*[\(\[]\d+[\)\]]\s*$/g, '');
+  s = s.replace(/\s+\d\s*$/g, '');
   // Replace separators and punctuation with spaces
-  s = s.replace(/[_\-.,;:!?'"()\[\]{}/\\|°]+/g, ' ');
+  s = s.replace(/[_\-–—.,;:!?'"“”‘’()\[\]{}/\\|°]+/g, ' ');
   return s.replace(/\s+/g, ' ').trim();
 }
 
@@ -111,11 +131,15 @@ export async function parsePlaylistFile(file: File): Promise<ParsedPlaylistEntry
     const keys = Array.from(files.keys()).sort((a, b) => Number(a) - Number(b));
     return keys.map((k) => {
       const rawPath = files.get(k) || '';
-      const isHttpUrl = /^https?:\/\//i.test(rawPath);
+      const isHttpUrl = isRealRemoteHttpUrl(rawPath);
+      const extinfTitle = titles.get(k) || '';
+      const rawBase = extractBaseFileName(rawPath);
+      const fileName =
+        /^\d+$/.test(rawBase) && extinfTitle ? `${extinfTitle}.mp3` : rawBase;
       return {
         rawPath,
-        fileName: extractBaseFileName(rawPath),
-        extinfTitle: titles.get(k) || '',
+        fileName,
+        extinfTitle,
         durationSec: lengths.get(k) || 180,
         isHttpUrl,
       };
@@ -139,10 +163,13 @@ export async function parsePlaylistFile(file: File): Promise<ParsedPlaylistEntry
       continue;
     }
 
-    const isHttpUrl = /^https?:\/\//i.test(line);
+    const isHttpUrl = isRealRemoteHttpUrl(line);
+    const rawBase = extractBaseFileName(line);
+    const fileName =
+      /^\d+$/.test(rawBase) && pendingTitle ? `${pendingTitle}.mp3` : rawBase;
     entries.push({
       rawPath: line,
-      fileName: extractBaseFileName(line),
+      fileName,
       extinfTitle: pendingTitle,
       durationSec: pendingDuration,
       isHttpUrl,
@@ -161,21 +188,35 @@ export interface MatchableTrackCandidate<T> {
   title?: string;
 }
 
+function tokenOverlapScore(a: string, b: string): number {
+  const ta = a.split(' ').filter((w) => w.length >= 2);
+  const tb = b.split(' ').filter((w) => w.length >= 2);
+  if (ta.length === 0 || tb.length === 0) return 0;
+  const setB = new Set(tb);
+  let hits = 0;
+  for (const w of ta) {
+    if (setB.has(w)) hits++;
+  }
+  return hits / Math.min(ta.length, tb.length);
+}
+
 /** Multi-tier matcher for linking old M3U entries to locally stored MP3s */
 export function findBestTrackMatch<T>(
-  entry: ParsedPlaylistEntry,
+  entry: Pick<ParsedPlaylistEntry, 'fileName' | 'extinfTitle'>,
   candidates: MatchableTrackCandidate<T>[]
 ): T | null {
   if (candidates.length === 0) return null;
 
-  const entryFileLower = entry.fileName.toLowerCase();
-  const entryNormFile = normalizeTrackKey(entry.fileName);
+  const entryFileLower = (entry.fileName || '').toLowerCase();
+  const entryNormFile = normalizeTrackKey(entry.fileName || '');
   const entryNormTitle = entry.extinfTitle ? normalizeTrackKey(entry.extinfTitle) : '';
 
   // Tier 1: exact lowercase filename match
-  for (const c of candidates) {
-    if (c.fileName && c.fileName.toLowerCase() === entryFileLower) {
-      return c.item;
+  if (entryFileLower) {
+    for (const c of candidates) {
+      if (c.fileName && c.fileName.toLowerCase() === entryFileLower) {
+        return c.item;
+      }
     }
   }
 
@@ -201,20 +242,38 @@ export function findBestTrackMatch<T>(
     }
   }
 
-  // Tier 4: containment / strong token overlap (e.g., "Artist - Song" vs "Song (Official Video)")
+  // Tier 4: containment match (e.g., "Artist - Song" vs "Song (Official Video)")
   for (const key of targetKeys) {
-    if (key.length < 4) continue;
+    if (key.length < 3) continue;
     for (const c of candidates) {
       const candFileNorm = c.fileName ? normalizeTrackKey(c.fileName) : '';
       const candTitleNorm = normalizeTrackKey(c.title || '');
       if (
-        (candFileNorm.length >= 4 && (candFileNorm.includes(key) || key.includes(candFileNorm))) ||
-        (candTitleNorm.length >= 4 && (candTitleNorm.includes(key) || key.includes(candTitleNorm)))
+        (candFileNorm.length >= 3 && (candFileNorm.includes(key) || key.includes(candFileNorm))) ||
+        (candTitleNorm.length >= 3 && (candTitleNorm.includes(key) || key.includes(candTitleNorm)))
       ) {
         return c.item;
       }
     }
   }
 
-  return null;
+  // Tier 5: strong token overlap (>= 70% matching words)
+  let bestItem: T | null = null;
+  let bestScore = 0.69;
+  for (const key of targetKeys) {
+    for (const c of candidates) {
+      const candFileNorm = c.fileName ? normalizeTrackKey(c.fileName) : '';
+      const candArtistTitle = normalizeTrackKey(`${c.artist || ''} ${c.title || ''}`);
+      const score = Math.max(
+        candFileNorm ? tokenOverlapScore(key, candFileNorm) : 0,
+        candArtistTitle ? tokenOverlapScore(key, candArtistTitle) : 0
+      );
+      if (score > bestScore) {
+        bestScore = score;
+        bestItem = c.item;
+      }
+    }
+  }
+
+  return bestItem;
 }

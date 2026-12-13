@@ -157,7 +157,6 @@ export const PlaylistWindow: React.FC<PlaylistWindowProps> = ({
       <input
         ref={m3uInputRef}
         type="file"
-        accept=".m3u,.m3u8,.pls,audio/x-mpegurl,application/vnd.apple.mpegurl,audio/mpegurl,audio/x-scpls,text/plain"
         className="hidden"
         onChange={(e) => {
           const f = e.target.files?.[0];
@@ -295,6 +294,7 @@ export const PlaylistWindow: React.FC<PlaylistWindowProps> = ({
                               ? skin.plCurrentText
                               : skin.plText,
                           fontWeight: isCurrent ? 600 : 400,
+                          opacity: track.sourceType === 'file' && !track.url ? 0.68 : 1,
                         }}
                       >
                         <span className="truncate">

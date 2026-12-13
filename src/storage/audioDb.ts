@@ -1,4 +1,5 @@
 import { Track } from '../types/winamp';
+import { findBestTrackMatch } from '../utils/m3uParser';
 
 const DB_NAME = 'winamp_online_library_v1';
 const DB_VERSION = 1;
@@ -166,30 +167,72 @@ export async function deleteStoredAudioById(id: string): Promise<void> {
   }
 }
 
+/** Save / load a FileSystemDirectoryHandle in IndexedDB (where supported by Chrome/Edge) so future M3U loads find MP3s automatically */
+export async function saveMusicDirHandle(handle: unknown): Promise<void> {
+  try {
+    const db = await openDb();
+    await new Promise<void>((resolve, reject) => {
+      const tx = db.transaction(STORE_META, 'readwrite');
+      tx.objectStore(STORE_META).put({ key: 'musicDirHandle', handle, updatedAt: Date.now() });
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error);
+    });
+  } catch {
+    // Ignore if browser doesn't support storing directory handles
+  }
+}
+
+export async function loadMusicDirHandle(): Promise<unknown | null> {
+  try {
+    const db = await openDb();
+    return await new Promise<unknown | null>((resolve, reject) => {
+      const tx = db.transaction(STORE_META, 'readonly');
+      const req = tx.objectStore(STORE_META).get('musicDirHandle');
+      req.onsuccess = () => {
+        const res = req.result as { handle?: unknown } | undefined;
+        resolve(res?.handle ?? null);
+      };
+      req.onerror = () => reject(req.error);
+    });
+  } catch {
+    return null;
+  }
+}
+
 /** Rehydrate an array of persisted track metadata into playable Track objects with live blob URLs */
 export async function hydrateTracksFromDb(
   rawTracks: Omit<Track, 'url'>[],
-  urlCache: Map<string, string>
+  urlCache: Map<string, string>,
+  keepUnlinked = false
 ): Promise<Track[]> {
   const storedRecords = await getAllStoredAudio();
   const byId = new Map<string, StoredAudioRecord>();
-  const byFileName = new Map<string, StoredAudioRecord>();
-
-  for (const rec of storedRecords) {
+  const storedCandidates = storedRecords.map((rec) => {
     byId.set(rec.id, rec);
-    if (rec.track.fileName) {
-      byFileName.set(rec.track.fileName.toLowerCase(), rec);
-    }
-  }
+    return {
+      item: rec,
+      fileName: rec.track.fileName,
+      artist: rec.track.artist,
+      title: rec.track.title,
+    };
+  });
 
   const hydrated: Track[] = [];
   for (const item of rawTracks) {
     if (item.sourceType === 'file') {
       const rec =
         byId.get(item.id) ||
-        (item.fileName ? byFileName.get(item.fileName.toLowerCase()) : undefined);
+        findBestTrackMatch(
+          {
+            fileName: item.fileName || `${item.artist} - ${item.title}.mp3`,
+            extinfTitle: `${item.artist} - ${item.title}`,
+          },
+          storedCandidates
+        );
       if (!rec) {
-        // File was deleted from IndexedDB; skip broken reference
+        if (keepUnlinked) {
+          hydrated.push({ ...item, url: undefined });
+        }
         continue;
       }
       let blobUrl = urlCache.get(rec.id);
