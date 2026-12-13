@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { SavedPlaylistRecord, StoredAudioRecord } from '../storage/audioDb';
 import { Track } from '../types/winamp';
-import { FolderOpen, Music, Plus, Trash2, X } from 'lucide-react';
+import { Download, FolderOpen, Music, Plus, Trash2, X } from 'lucide-react';
 
 function useEscapeClose(onClose: () => void) {
   useEffect(() => {
@@ -72,11 +72,19 @@ const ModalShell: React.FC<ModalShellProps> = ({
 
 interface TrackInfoModalProps {
   track: Track | null;
+  canWriteToMp3?: boolean;
   onSave: (updated: Track) => void;
+  onSaveAndDownload?: (updated: Track) => void;
   onClose: () => void;
 }
 
-export const TrackInfoModal: React.FC<TrackInfoModalProps> = ({ track, onSave, onClose }) => {
+export const TrackInfoModal: React.FC<TrackInfoModalProps> = ({
+  track,
+  canWriteToMp3 = false,
+  onSave,
+  onSaveAndDownload,
+  onClose,
+}) => {
   const [title, setTitle] = useState(track?.title ?? '');
   const [artist, setArtist] = useState(track?.artist ?? '');
   const [album, setAlbum] = useState(track?.album ?? '');
@@ -85,16 +93,25 @@ export const TrackInfoModal: React.FC<TrackInfoModalProps> = ({ track, onSave, o
 
   if (!track) return null;
 
+  const isAndroidApp =
+    typeof window !== 'undefined' &&
+    Boolean(
+      (window as unknown as { AndroidWinamp?: { writeMp3Tags?: unknown } }).AndroidWinamp
+        ?.writeMp3Tags
+    );
+
+  const buildUpdatedTrack = (): Track => ({
+    ...track,
+    title: title.trim() || track.title,
+    artist: artist.trim() || track.artist,
+    album: album.trim(),
+    year: year.trim(),
+    genre: genre.trim(),
+  });
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    onSave({
-      ...track,
-      title: title.trim() || track.title,
-      artist: artist.trim() || track.artist,
-      album: album.trim(),
-      year: year.trim(),
-      genre: genre.trim(),
-    });
+    onSave(buildUpdatedTrack());
     onClose();
   };
 
@@ -103,20 +120,33 @@ export const TrackInfoModal: React.FC<TrackInfoModalProps> = ({ track, onSave, o
       title="Informazioni File & Tag ID3v2"
       onClose={onClose}
       footer={
-        <div className="flex items-center justify-end gap-2">
+        <div className="flex flex-wrap items-center justify-end gap-2">
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2 text-xs font-medium text-slate-300 hover:text-white bg-slate-800 rounded-lg cursor-pointer"
+            className="px-3.5 py-2 text-xs font-medium text-slate-300 hover:text-white bg-slate-800 rounded-lg cursor-pointer"
           >
             Annulla
           </button>
+          {!isAndroidApp && canWriteToMp3 && onSaveAndDownload && (
+            <button
+              type="button"
+              onClick={() => {
+                onSaveAndDownload(buildUpdatedTrack());
+                onClose();
+              }}
+              className="px-3.5 py-2 text-xs font-medium text-emerald-200 hover:text-white bg-emerald-700/80 hover:bg-emerald-600 rounded-lg cursor-pointer inline-flex items-center gap-1.5"
+            >
+              <Download className="w-3.5 h-3.5" />
+              <span>Salva &amp; Scarica .MP3</span>
+            </button>
+          )}
           <button
             type="submit"
             form="track-info-form"
             className="px-4 py-2 text-xs font-medium text-white bg-blue-600 hover:bg-blue-500 rounded-lg cursor-pointer"
           >
-            Salva Tag
+            {isAndroidApp && canWriteToMp3 ? 'Salva nel file MP3' : 'Salva Tag'}
           </button>
         </div>
       }
@@ -128,6 +158,14 @@ export const TrackInfoModal: React.FC<TrackInfoModalProps> = ({ track, onSave, o
             {track.bitrate} kbps · {track.sampleRate} kHz
           </span>
         </div>
+
+        {canWriteToMp3 && (
+          <p className="text-[11px] text-slate-400 leading-relaxed">
+            {isAndroidApp
+              ? 'I nuovi tag ID3v2 verranno scritti direttamente nel file .mp3 originale sul telefono (conservando l’eventuale copertina).'
+              : '“Salva Tag” aggiorna il file nella libreria del browser; “Salva & Scarica .MP3” scarica l’MP3 con i nuovi tag ID3v2 scritti dentro il file.'}
+          </p>
+        )}
 
         <div className="grid grid-cols-1 gap-3">
           <label className="block">

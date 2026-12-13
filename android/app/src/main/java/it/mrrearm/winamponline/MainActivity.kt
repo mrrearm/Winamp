@@ -2,11 +2,13 @@ package it.mrrearm.winamponline
 
 import android.Manifest
 import android.annotation.SuppressLint
+import android.app.RecoverableSecurityException
 import android.content.ContentUris
 import android.content.ContentValues
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Color
+import android.media.MediaScannerConnection
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -25,6 +27,7 @@ import android.webkit.WebViewClient
 import android.widget.FrameLayout
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
+import androidx.activity.result.IntentSenderRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
@@ -34,12 +37,14 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.webkit.WebViewAssetLoader
 import org.json.JSONArray
 import org.json.JSONObject
+import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.FileOutputStream
 import java.io.FilterInputStream
 import java.io.InputStream
 import java.lang.ref.WeakReference
 import java.net.URLDecoder
+import java.nio.charset.Charset
 import java.text.Normalizer
 
 class MainActivity : AppCompatActivity() {
@@ -58,14 +63,37 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    private data class PendingTagWrite(
+        val uri: Uri,
+        val title: String,
+        val artist: String,
+        val album: String,
+        val year: String,
+        val genre: String
+    )
+
     private lateinit var rootContainer: FrameLayout
     private lateinit var webView: WebView
     private var fileUploadCallback: ValueCallback<Array<Uri>>? = null
+    private var pendingTagWrite: PendingTagWrite? = null
     private var isAudioPlaying = false
 
     private val permissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
     ) { _ -> }
+
+    private val writeTagLauncher = registerForActivityResult(
+        ActivityResultContracts.StartIntentSenderForResult()
+    ) { result ->
+        val req = pendingTagWrite
+        pendingTagWrite = null
+        if (req == null) return@registerForActivityResult
+        if (result.resultCode == RESULT_OK) {
+            Thread { executeDirectId3Write(req, allowPermissionPrompt = false) }.start()
+        } else {
+            notifyWebTagWriteResult(false, "Tag salvati in Winamp (modifica file MP3 annullata).")
+        }
+    }
 
     private val fileChooserLauncher = registerForActivityResult(
         ActivityResultContracts.StartActivityForResult()
@@ -375,6 +403,217 @@ class MainActivity : AppCompatActivity() {
             .trim()
     }
 
+    private fun notifyWebTagWriteResult(ok: Boolean, message: String) {
+        val wv = webViewRef?.get() ?: return
+        val quoted = JSONObject.quote(message)
+        wv.post {
+            wv.evaluateJavascript(
+                "window.__winampTagWriteResult && window.__winampTagWriteResult($ok, $quoted);",
+                null
+            )
+        }
+    }
+
+    private fun findMediaStoreAudioUriByFileName(fileName: String): Uri? {
+        if (fileName.isBlank()) return null
+        val targetLower = fileName.lowercase()
+        val targetNorm = normalizeTrackKey(fileName)
+        var fallbackId: Long? = null
+
+        val projection = arrayOf(
+            MediaStore.Audio.Media._ID,
+            MediaStore.Audio.Media.DISPLAY_NAME
+        )
+        contentResolver.query(
+            MediaStore.Audio.Media.EXTERNAL_CONTENT_URI,
+            projection,
+            null,
+            null,
+            null
+        )?.use { cursor ->
+            val idIdx = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media._ID)
+            val nameIdx = cursor.getColumnIndex(MediaStore.Audio.Media.DISPLAY_NAME)
+            while (cursor.moveToNext()) {
+                val id = cursor.getLong(idIdx)
+                val name = if (nameIdx >= 0) cursor.getString(nameIdx).orEmpty() else ""
+                if (name.lowercase() == targetLower) {
+                    return ContentUris.withAppendedId(MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, id)
+                }
+                if (fallbackId == null && targetNorm.isNotBlank() && normalizeTrackKey(name) == targetNorm) {
+                    fallbackId = id
+                }
+            }
+        }
+        return fallbackId?.let {
+            ContentUris.withAppendedId(MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, it)
+        }
+    }
+
+    private fun buildTextFrameV23(frameId: String, value: String): ByteArray? {
+        val trimmed = value.trim()
+        if (trimmed.isEmpty()) return null
+        val utf16Bytes = trimmed.toByteArray(Charset.forName("UTF-16LE"))
+        // 1 byte encoding (0x01 = UTF-16 with BOM) + 2 bytes BOM (FF FE) + UTF-16LE payload
+        val payloadSize = 1 + 2 + utf16Bytes.size
+        val frame = ByteArray(10 + payloadSize)
+        for (i in 0 until 4) {
+            frame[i] = (frameId[i].code and 0x7F).toByte()
+        }
+        frame[4] = ((payloadSize ushr 24) and 0xFF).toByte()
+        frame[5] = ((payloadSize ushr 16) and 0xFF).toByte()
+        frame[6] = ((payloadSize ushr 8) and 0xFF).toByte()
+        frame[7] = (payloadSize and 0xFF).toByte()
+        frame[8] = 0
+        frame[9] = 0
+        frame[10] = 0x01
+        frame[11] = 0xFF.toByte()
+        frame[12] = 0xFE.toByte()
+        System.arraycopy(utf16Bytes, 0, frame, 13, utf16Bytes.size)
+        return frame
+    }
+
+    private fun buildMp3BytesWithId3v23(original: ByteArray, req: PendingTagWrite): ByteArray {
+        var audioStart = 0
+        val preservedFrames = mutableListOf<ByteArray>()
+        val replacedIds = setOf("TIT2", "TPE1", "TALB", "TYER", "TDRC", "TCON")
+
+        if (original.size >= 10 &&
+            original[0] == 0x49.toByte() &&
+            original[1] == 0x44.toByte() &&
+            original[2] == 0x33.toByte()
+        ) {
+            val major = original[3].toInt() and 0xFF
+            val flags = original[5].toInt() and 0xFF
+            val tagSize = ((original[6].toInt() and 0x7F) shl 21) or
+                ((original[7].toInt() and 0x7F) shl 14) or
+                ((original[8].toInt() and 0x7F) shl 7) or
+                (original[9].toInt() and 0x7F)
+            val hasFooter = major == 4 && (flags and 0x10) != 0
+            audioStart = (10 + tagSize + if (hasFooter) 10 else 0).coerceAtMost(original.size)
+
+            // Preserve existing non-text frames (e.g., APIC album cover art) from standard ID3v2.3 headers
+            if (major == 3 && (flags and 0xC0) == 0 && audioStart > 10) {
+                var pos = 10
+                while (pos + 10 <= audioStart) {
+                    if (original[pos] == 0.toByte()) break
+                    val id = String(original, pos, 4, Charsets.ISO_8859_1)
+                    if (!id.matches(Regex("^[A-Z0-9]{4}$"))) break
+                    val fSize = ((original[pos + 4].toInt() and 0xFF) shl 24) or
+                        ((original[pos + 5].toInt() and 0xFF) shl 16) or
+                        ((original[pos + 6].toInt() and 0xFF) shl 8) or
+                        (original[pos + 7].toInt() and 0xFF)
+                    if (fSize <= 0 || pos + 10 + fSize > audioStart) break
+                    if (id !in replacedIds) {
+                        preservedFrames.add(original.copyOfRange(pos, pos + 10 + fSize))
+                    }
+                    pos += 10 + fSize
+                }
+            }
+        }
+
+        val framesOut = ByteArrayOutputStream()
+        listOf(
+            buildTextFrameV23("TIT2", req.title),
+            buildTextFrameV23("TPE1", req.artist),
+            buildTextFrameV23("TALB", req.album),
+            buildTextFrameV23("TYER", req.year),
+            buildTextFrameV23("TCON", req.genre)
+        ).filterNotNull().forEach { framesOut.write(it) }
+        preservedFrames.forEach { framesOut.write(it) }
+
+        val framesBytes = framesOut.toByteArray()
+        val paddingSize = 128
+        val bodySize = framesBytes.size + paddingSize
+
+        val out = ByteArrayOutputStream(10 + bodySize + (original.size - audioStart))
+        out.write(
+            byteArrayOf(
+                0x49, 0x44, 0x33, // "ID3"
+                0x03, 0x00, 0x00, // ID3v2.3.0
+                ((bodySize ushr 21) and 0x7F).toByte(),
+                ((bodySize ushr 14) and 0x7F).toByte(),
+                ((bodySize ushr 7) and 0x7F).toByte(),
+                (bodySize and 0x7F).toByte()
+            )
+        )
+        out.write(framesBytes)
+        out.write(ByteArray(paddingSize))
+        out.write(original, audioStart, original.size - audioStart)
+        return out.toByteArray()
+    }
+
+    private fun triggerMediaScanForUri(uri: Uri) {
+        try {
+            @Suppress("DEPRECATION")
+            val projection = arrayOf(MediaStore.Audio.Media.DATA)
+            var filePath: String? = null
+            contentResolver.query(uri, projection, null, null, null)?.use { cursor ->
+                if (cursor.moveToFirst()) {
+                    val idx = cursor.getColumnIndex(MediaStore.Audio.Media.DATA)
+                    if (idx >= 0) filePath = cursor.getString(idx)
+                }
+            }
+            if (!filePath.isNullOrBlank()) {
+                MediaScannerConnection.scanFile(this, arrayOf(filePath), arrayOf("audio/mpeg"), null)
+            }
+        } catch (_: Exception) {
+        }
+    }
+
+    private fun executeDirectId3Write(req: PendingTagWrite, allowPermissionPrompt: Boolean) {
+        try {
+            val originalBytes = contentResolver.openInputStream(req.uri)?.use { it.readBytes() }
+            if (originalBytes == null || originalBytes.isEmpty()) {
+                notifyWebTagWriteResult(false, "Tag salvati in Winamp (impossibile leggere il file MP3).")
+                return
+            }
+
+            val updatedBytes = buildMp3BytesWithId3v23(originalBytes, req)
+            contentResolver.openOutputStream(req.uri, "rwt")?.use { out ->
+                out.write(updatedBytes)
+                out.flush()
+            } ?: run {
+                notifyWebTagWriteResult(false, "Tag salvati in Winamp (file MP3 in sola lettura).")
+                return
+            }
+
+            triggerMediaScanForUri(req.uri)
+            notifyWebTagWriteResult(true, "Tag ID3v2 salvati direttamente nel file MP3!")
+        } catch (se: SecurityException) {
+            if (!allowPermissionPrompt) {
+                notifyWebTagWriteResult(false, "Tag salvati in Winamp (permesso di scrittura negato).")
+                return
+            }
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                runOnUiThread {
+                    try {
+                        pendingTagWrite = req
+                        val pi = MediaStore.createWriteRequest(contentResolver, listOf(req.uri))
+                        writeTagLauncher.launch(IntentSenderRequest.Builder(pi.intentSender).build())
+                    } catch (_: Exception) {
+                        pendingTagWrite = null
+                        notifyWebTagWriteResult(false, "Tag salvati in Winamp (scrittura MP3 non disponibile).")
+                    }
+                }
+            } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q && se is RecoverableSecurityException) {
+                runOnUiThread {
+                    try {
+                        pendingTagWrite = req
+                        val sender = se.userAction.actionIntent.intentSender
+                        writeTagLauncher.launch(IntentSenderRequest.Builder(sender).build())
+                    } catch (_: Exception) {
+                        pendingTagWrite = null
+                        notifyWebTagWriteResult(false, "Tag salvati in Winamp (scrittura MP3 non disponibile).")
+                    }
+                }
+            } else {
+                notifyWebTagWriteResult(false, "Tag salvati in Winamp (permesso di scrittura richiesto).")
+            }
+        } catch (_: Exception) {
+            notifyWebTagWriteResult(false, "Tag salvati in Winamp (errore scrittura sul file MP3).")
+        }
+    }
+
     private fun requestAppPermissions() {
         val needed = mutableListOf<String>()
 
@@ -630,6 +869,57 @@ class MainActivity : AppCompatActivity() {
                 return "[]"
             }
             return results.toString()
+        }
+
+        @JavascriptInterface
+        fun writeMp3Tags(
+            mediaId: Long,
+            fileName: String,
+            title: String,
+            artist: String,
+            album: String,
+            year: String,
+            genre: String
+        ) {
+            Thread {
+                val targetUri = if (mediaId > 0L) {
+                    ContentUris.withAppendedId(MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, mediaId)
+                } else {
+                    findMediaStoreAudioUriByFileName(fileName)
+                }
+
+                if (targetUri == null) {
+                    notifyWebTagWriteResult(
+                        false,
+                        "Tag salvati in Winamp (file MP3 originale non trovato nella memoria)."
+                    )
+                    return@Thread
+                }
+
+                val mime = contentResolver.getType(targetUri).orEmpty().lowercase()
+                val looksMp3 = mime.contains("mpeg") ||
+                    mime.contains("mp3") ||
+                    fileName.lowercase().endsWith(".mp3")
+                if (!looksMp3) {
+                    notifyWebTagWriteResult(
+                        false,
+                        "Tag salvati in Winamp (scrittura diretta supportata sui file .mp3)."
+                    )
+                    return@Thread
+                }
+
+                executeDirectId3Write(
+                    PendingTagWrite(
+                        uri = targetUri,
+                        title = title,
+                        artist = artist,
+                        album = album,
+                        year = year,
+                        genre = genre
+                    ),
+                    allowPermissionPrompt = true
+                )
+            }.start()
         }
     }
 }

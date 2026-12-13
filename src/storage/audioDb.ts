@@ -79,7 +79,7 @@ export async function saveAudioBlob(track: Track, blob: Blob): Promise<void> {
   }
 }
 
-export async function updateStoredAudioMeta(track: Track): Promise<void> {
+export async function updateStoredAudioMeta(track: Track, updatedBlob?: Blob): Promise<void> {
   if (track.sourceType !== 'file') return;
   try {
     const db = await openDb();
@@ -90,7 +90,11 @@ export async function updateStoredAudioMeta(track: Track): Promise<void> {
       getReq.onsuccess = () => {
         const existing = getReq.result as StoredAudioRecord | undefined;
         if (existing) {
-          store.put({ ...existing, track: stripBlobUrl(track) });
+          store.put({
+            ...existing,
+            blob: updatedBlob ?? existing.blob,
+            track: stripBlobUrl(track),
+          });
         }
       };
       tx.oncomplete = () => resolve();

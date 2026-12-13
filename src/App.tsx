@@ -34,6 +34,7 @@ import {
   updateStoredAudioMeta,
 } from './storage/audioDb';
 import { EqPreset, Track, VisualizerMode, WindowId, WindowPosition } from './types/winamp';
+import { downloadMp3Blob, readId3TagsFromBlob, writeId3TagsToMp3Blob } from './utils/id3Writer';
 import { findBestTrackMatch, parsePlaylistFile } from './utils/m3uParser';
 import { Menu, Upload, X } from 'lucide-react';
 
@@ -756,6 +757,7 @@ export default function App() {
 
     const win = window as unknown as {
       __winampAndroidControl?: (action: string) => void;
+      __winampTagWriteResult?: (ok: boolean, message: string) => void;
     };
     win.__winampAndroidControl = (action: string) => {
       if (action === 'play') handlePlay();
@@ -767,11 +769,15 @@ export default function App() {
       else if (action === 'next') playNextTrack(false);
       else if (action === 'prev') playPrevTrack();
     };
+    win.__winampTagWriteResult = (_ok: boolean, message: string) => {
+      if (message) flashToast(message);
+    };
 
     return () => {
       delete win.__winampAndroidControl;
+      delete win.__winampTagWriteResult;
     };
-  }, [handlePlay, handlePause, handleStop, handleSeek, playNextTrack, playPrevTrack, playState]);
+  }, [handlePlay, handlePause, handleStop, handleSeek, playNextTrack, playPrevTrack, playState, flashToast]);
 
   // Import local audio files (& optional .m3u/.m3u8/.pls playlists) and save MP3s persistently in IndexedDB
   const handleAddAudioFiles = useCallback(
@@ -801,17 +807,21 @@ export default function App() {
       for (const file of audioFiles) {
         const blobUrl = URL.createObjectURL(file);
         const dur = await readAudioFileDuration(blobUrl);
-        const { artist, title } = parseFilenameToTrackMeta(file.name);
+        const fallbackMeta = parseFilenameToTrackMeta(file.name);
+        const embeddedTags =
+          /\.mp3$/i.test(file.name) || file.type === 'audio/mpeg'
+            ? await readId3TagsFromBlob(file)
+            : null;
         const id = `file-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
         blobUrlCacheRef.current.set(id, blobUrl);
 
         const track: Track = {
           id,
-          artist,
-          title,
-          album: 'MP3 Salvati',
-          year: String(new Date().getFullYear()),
-          genre: 'Audio Locale',
+          artist: embeddedTags?.artist || fallbackMeta.artist,
+          title: embeddedTags?.title || fallbackMeta.title,
+          album: embeddedTags?.album || 'MP3 Salvati',
+          year: embeddedTags?.year || String(new Date().getFullYear()),
+          genre: embeddedTags?.genre || 'Audio Locale',
           duration: dur,
           bitrate: 192,
           sampleRate: 44,
@@ -1277,6 +1287,98 @@ export default function App() {
       // User cancelled picker
     }
   }, [flashToast, handleAddAudioFiles]);
+
+  // Save ID3v2.3 tags into Winamp + IndexedDB MP3 blob + direct original MP3 on Android APK (or download MP3 on Web)
+  const handleSaveTrackTags = useCallback(
+    async (updated: Track, downloadUpdatedMp3 = false) => {
+      setTracks((prev) => prev.map((t) => (t.id === updated.id ? updated : t)));
+
+      const tags = {
+        title: updated.title,
+        artist: updated.artist,
+        album: updated.album,
+        year: updated.year,
+        genre: updated.genre,
+      };
+      const isMp3Track =
+        /\.mp3$/i.test(updated.fileName || '') ||
+        updated.id.startsWith('android-media-') ||
+        updated.sourceType === 'file';
+
+      let taggedBlob: Blob | undefined;
+      if (updated.sourceType === 'file') {
+        const existingBlob = await getAudioBlobById(updated.id);
+        if (existingBlob) {
+          const looksMp3 =
+            /\.mp3$/i.test(updated.fileName || '') ||
+            existingBlob.type.toLowerCase().includes('mpeg') ||
+            existingBlob.type.toLowerCase().includes('mp3');
+          if (looksMp3) {
+            try {
+              taggedBlob = await writeId3TagsToMp3Blob(existingBlob, tags);
+              const newUrl = URL.createObjectURL(taggedBlob);
+              blobUrlCacheRef.current.set(updated.id, newUrl);
+              setTracks((prev) =>
+                prev.map((t) => (t.id === updated.id ? { ...updated, url: newUrl } : t))
+              );
+            } catch {
+              // Fall back to metadata-only update
+            }
+          }
+        }
+        await updateStoredAudioMeta(updated, taggedBlob);
+        await refreshLibraryFromDb();
+      }
+
+      // On Android APK, write ID3v2.3 tags directly into the original .mp3 file on device storage
+      const androidBridge = (
+        window as unknown as {
+          AndroidWinamp?: {
+            writeMp3Tags?: (
+              mediaId: number,
+              fileName: string,
+              title: string,
+              artist: string,
+              album: string,
+              year: string,
+              genre: string
+            ) => void;
+          };
+        }
+      ).AndroidWinamp;
+
+      if (androidBridge?.writeMp3Tags && isMp3Track) {
+        const mediaIdMatch = updated.id.match(/^android-media-(\d+)$/);
+        const mediaId = mediaIdMatch ? Number(mediaIdMatch[1]) : 0;
+        try {
+          androidBridge.writeMp3Tags(
+            mediaId,
+            updated.fileName || `${updated.artist} - ${updated.title}.mp3`,
+            updated.title,
+            updated.artist,
+            updated.album,
+            updated.year,
+            updated.genre
+          );
+          return;
+        } catch {
+          // Fall through to standard confirmation toast
+        }
+      }
+
+      if (downloadUpdatedMp3 && taggedBlob) {
+        downloadMp3Blob(
+          taggedBlob,
+          updated.fileName || `${updated.artist} - ${updated.title}.mp3`
+        );
+        flashToast('Tag ID3v2 scritti e file .MP3 scaricato!');
+        return;
+      }
+
+      flashToast('Tag ID3v2 aggiornati');
+    },
+    [flashToast, refreshLibraryFromDb]
+  );
 
   // Export M3U playlist — opens dedicated modal with real native <a download>, OS file picker & mobile share
   const handleExportM3u = useCallback(() => {
@@ -2220,10 +2322,15 @@ export default function App() {
       {trackInfoTarget && (
         <TrackInfoModal
           track={trackInfoTarget}
+          canWriteToMp3={
+            (trackInfoTarget.sourceType === 'file' && Boolean(trackInfoTarget.url)) ||
+            trackInfoTarget.id.startsWith('android-media-')
+          }
           onSave={(updated) => {
-            setTracks((prev) => prev.map((t) => (t.id === updated.id ? updated : t)));
-            void updateStoredAudioMeta(updated).then(() => refreshLibraryFromDb());
-            flashToast('Tag ID3 aggiornati');
+            void handleSaveTrackTags(updated, false);
+          }}
+          onSaveAndDownload={(updated) => {
+            void handleSaveTrackTags(updated, true);
           }}
           onClose={() => setTrackInfoTargetId(null)}
         />
