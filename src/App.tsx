@@ -1,10 +1,11 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { WinampAudioEngine } from './audio/WinampAudioEngine';
-import { getDemoTrackBlobUrl, INITIAL_DEMO_TRACKS } from './audio/demoTracks';
+import { getDemoTrackBlobUrl, INITIAL_DEMO_TRACKS, prewarmDemoTrack } from './audio/demoTracks';
 import {
   AboutModal,
   AddUrlModal,
   ExportM3uModal,
+  M3uRelinkModal,
   SavedPlaylistsModal,
   TrackInfoModal,
 } from './components/Modals';
@@ -32,7 +33,7 @@ import {
   updateStoredAudioMeta,
 } from './storage/audioDb';
 import { EqPreset, Track, VisualizerMode, WindowId, WindowPosition } from './types/winamp';
-import { findBestTrackMatch, parsePlaylistFile } from './utils/m3uParser';
+import { findBestTrackMatch, ParsedPlaylistEntry, parsePlaylistFile } from './utils/m3uParser';
 import { Menu, Upload, X } from 'lucide-react';
 
 const STORAGE_KEY = 'winamp_online_prefs_v2';
@@ -239,6 +240,13 @@ export default function App() {
   const [showAboutModal, setShowAboutModal] = useState<boolean>(false);
   const [showSavedPlaylistsModal, setShowSavedPlaylistsModal] = useState<boolean>(false);
   const [exportM3uContent, setExportM3uContent] = useState<string | null>(null);
+  const [m3uRelinkState, setM3uRelinkState] = useState<{
+    file: File;
+    entries: ParsedPlaylistEntry[];
+    matchedTracks: Track[];
+    missingNames: string[];
+  } | null>(null);
+  const [m3uRelinkBusy, setM3uRelinkBusy] = useState<boolean>(false);
   const [desktopDragActive, setDesktopDragActive] = useState<boolean>(false);
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
@@ -324,6 +332,12 @@ export default function App() {
         }
       }
       setSessionHydrated(true);
+
+      // Quietly pre-warm the first two demo tracks right after startup so Play is 0ms instant
+      window.setTimeout(() => {
+        prewarmDemoTrack(INITIAL_DEMO_TRACKS[0]?.demoKey, INITIAL_DEMO_TRACKS[0]?.duration);
+        prewarmDemoTrack(INITIAL_DEMO_TRACKS[1]?.demoKey, INITIAL_DEMO_TRACKS[1]?.duration);
+      }, 180);
     })();
     return () => {
       active = false;
@@ -425,9 +439,7 @@ export default function App() {
       try {
         let playUrl = target.url;
         if (target.sourceType === 'demo' && target.demoKey) {
-          setTickerOverride('DECODING AUDIO...');
           playUrl = await getDemoTrackBlobUrl(target.demoKey, target.duration);
-          setTickerOverride(null);
         } else if (target.sourceType === 'file') {
           const cachedUrl = blobUrlCacheRef.current.get(target.id);
           if (cachedUrl) {
@@ -443,8 +455,14 @@ export default function App() {
         if (playUrl) {
           await engineRef.current.loadAndPlay(playUrl, target.sourceType === 'url');
         }
+
+        // Pre-warm the next demo track in the playlist so transitions are completely instant
+        const idx = tracksRef.current.findIndex((t) => t.id === target.id);
+        const nextTrack = idx >= 0 ? tracksRef.current[(idx + 1) % tracksRef.current.length] : null;
+        if (nextTrack?.sourceType === 'demo' && nextTrack.demoKey) {
+          prewarmDemoTrack(nextTrack.demoKey, nextTrack.duration);
+        }
       } catch {
-        setTickerOverride(null);
         flashToast('Impossibile riprodurre la traccia selezionata.');
       }
     },
@@ -1015,41 +1033,134 @@ export default function App() {
       }
 
       const parsed = resolvedSlots.filter((t): t is Track => t !== null);
+      const missingNames = entries
+        .map((e, idx) => (resolvedSlots[idx] === null ? e.extinfTitle || e.fileName || e.rawPath : null))
+        .filter((x): x is string => Boolean(x));
 
-      if (parsed.length > 0) {
-        setTracks(parsed);
-        currentTrackIdRef.current = parsed[0].id;
-        setCurrentTrackId(parsed[0].id);
-        setSelectedTrackIds([parsed[0].id]);
-        setDuration(parsed[0].duration);
+      const applyImportedPlaylist = async (finalTracks: Track[]) => {
+        setTracks(finalTracks);
+        currentTrackIdRef.current = finalTracks[0].id;
+        setCurrentTrackId(finalTracks[0].id);
+        setSelectedTrackIds([finalTracks[0].id]);
+        setDuration(finalTracks[0].duration);
 
-        // Automatically store imported playlist in "Playlist Salvate" so it never needs to be rebuilt
         const cleanName = file.name.replace(/\.(m3u8?|pls)$/i, '').trim() || 'Playlist M3U';
-        await saveNamedPlaylist(cleanName, parsed);
+        await saveNamedPlaylist(cleanName, finalTracks);
         await refreshLibraryFromDb();
+        setTimeout(() => void playTrackById(finalTracks[0].id), 60);
+        return cleanName;
+      };
 
-        const missingCount = entries.length - parsed.length;
-        if (missingCount > 0) {
-          pendingM3uFileRef.current = file;
-          flashToast(
-            `Caricati ${parsed.length}/${entries.length} brani da ${file.name} (${missingCount} MP3 non trovati sul dispositivo)`
-          );
-        } else {
-          pendingM3uFileRef.current = null;
-          flashToast(`Playlist “${cleanName}” caricata (${parsed.length} brani)`);
-        }
-        setTimeout(() => void playTrackById(parsed[0].id), 60);
-      } else {
-        pendingM3uFileRef.current = file;
-        flashToast(
-          `Nessun MP3 corrispondente trovato per ${file.name} (${entries.length} voci). Carica gli MP3 con "Carica MP3" e la playlist si collegherà in automatico.`
-        );
+      const isAndroidApp =
+        typeof window !== 'undefined' &&
+        Boolean((window as unknown as { AndroidWinamp?: unknown }).AndroidWinamp);
+
+      // All tracks matched — load & play immediately!
+      if (parsed.length > 0 && missingNames.length === 0) {
+        pendingM3uFileRef.current = null;
+        setM3uRelinkState(null);
+        const cleanName = await applyImportedPlaylist(parsed);
+        flashToast(`Playlist “${cleanName}” caricata (${parsed.length} brani)`);
+        return;
       }
+
+      // On Android, if some matched via MediaStore/IndexedDB load immediately and report missing count
+      if (isAndroidApp && parsed.length > 0) {
+        pendingM3uFileRef.current = null;
+        setM3uRelinkState(null);
+        await applyImportedPlaylist(parsed);
+        flashToast(
+          `Caricati ${parsed.length}/${entries.length} brani da ${file.name} (${missingNames.length} MP3 non trovati)`
+        );
+        return;
+      }
+
+      // On Web (or if 0 tracks matched): open guided 1-click Folder/MP3 relink modal so the old .M3U actually loads!
+      pendingM3uFileRef.current = file;
+      setM3uRelinkState({
+        file,
+        entries,
+        matchedTracks: parsed,
+        missingNames,
+      });
     },
     [flashToast, playTrackById, refreshLibraryFromDb]
   );
 
   handleImportM3uRef.current = handleImportM3u;
+
+  // Match & save ONLY the audio files from a user-selected folder/picker that belong to the pending old .M3U
+  const handleRelinkM3uFromFiles = useCallback(
+    async (fileList: FileList) => {
+      if (!m3uRelinkState) return;
+      setM3uRelinkBusy(true);
+      try {
+        const audioFiles = Array.from(fileList).filter(
+          (f) => f.type.startsWith('audio/') || /\.(mp3|wav|ogg|flac|m4a|aac|webm)$/i.test(f.name)
+        );
+        if (audioFiles.length === 0) {
+          flashToast('Nessun file MP3/audio trovato nella cartella selezionata.');
+          return;
+        }
+
+        const fileCandidates = audioFiles.map((f) => {
+          const meta = parseFilenameToTrackMeta(f.name);
+          return {
+            item: f,
+            fileName: f.name,
+            artist: meta.artist,
+            title: meta.title,
+          };
+        });
+
+        // Save only matching MP3s from the chosen folder into IndexedDB so even huge music folders are instant!
+        const matchedFiles = new Set<File>();
+        for (const entry of m3uRelinkState.entries) {
+          if (entry.isHttpUrl) continue;
+          const match = findBestTrackMatch(entry, fileCandidates);
+          if (match) matchedFiles.add(match);
+        }
+
+        if (matchedFiles.size === 0) {
+          flashToast('Nessuno dei file selezionati corrisponde ai brani della playlist .M3U.');
+          return;
+        }
+
+        for (const file of matchedFiles) {
+          const blobUrl = URL.createObjectURL(file);
+          const dur = await readAudioFileDuration(blobUrl);
+          const { artist, title } = parseFilenameToTrackMeta(file.name);
+          const id = `file-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+          blobUrlCacheRef.current.set(id, blobUrl);
+
+          const track: Track = {
+            id,
+            artist,
+            title,
+            album: 'MP3 Salvati',
+            year: String(new Date().getFullYear()),
+            genre: 'Audio Locale',
+            duration: dur,
+            bitrate: 192,
+            sampleRate: 44,
+            channels: 'STEREO',
+            sourceType: 'file',
+            url: blobUrl,
+            fileName: file.name,
+          };
+          await saveAudioBlob(track, file);
+        }
+
+        await refreshLibraryFromDb();
+        const targetFile = m3uRelinkState.file;
+        setM3uRelinkState(null);
+        await handleImportM3u(targetFile);
+      } finally {
+        setM3uRelinkBusy(false);
+      }
+    },
+    [m3uRelinkState, flashToast, refreshLibraryFromDb, handleImportM3u]
+  );
 
   // Export M3U playlist — opens dedicated modal with real native <a download>, OS file picker & mobile share
   const handleExportM3u = useCallback(() => {
@@ -1986,6 +2097,36 @@ export default function App() {
         <ExportM3uModal
           m3uContent={exportM3uContent}
           onClose={() => setExportM3uContent(null)}
+        />
+      )}
+
+      {m3uRelinkState && (
+        <M3uRelinkModal
+          fileName={m3uRelinkState.file.name}
+          totalEntries={m3uRelinkState.entries.length}
+          matchedCount={m3uRelinkState.matchedTracks.length}
+          missingNames={m3uRelinkState.missingNames}
+          busy={m3uRelinkBusy}
+          onSelectFiles={(files) => void handleRelinkM3uFromFiles(files)}
+          onUseMatchedOnly={
+            m3uRelinkState.matchedTracks.length > 0
+              ? () => {
+                  const found = m3uRelinkState.matchedTracks;
+                  const cleanName =
+                    m3uRelinkState.file.name.replace(/\.(m3u8?|pls)$/i, '').trim() || 'Playlist M3U';
+                  setTracks(found);
+                  currentTrackIdRef.current = found[0].id;
+                  setCurrentTrackId(found[0].id);
+                  setSelectedTrackIds([found[0].id]);
+                  setDuration(found[0].duration);
+                  void saveNamedPlaylist(cleanName, found).then(() => refreshLibraryFromDb());
+                  setM3uRelinkState(null);
+                  flashToast(`Caricati ${found.length} brani da ${m3uRelinkState.file.name}`);
+                  setTimeout(() => void playTrackById(found[0].id), 60);
+                }
+              : undefined
+          }
+          onClose={() => setM3uRelinkState(null)}
         />
       )}
 

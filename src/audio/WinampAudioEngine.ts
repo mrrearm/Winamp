@@ -173,13 +173,8 @@ export class WinampAudioEngine {
 
     this.ensureGraph();
     if (this.ctx && this.ctx.state === 'suspended') {
-      try {
-        await this.ctx.resume();
-      } catch {
-        // Continue attempting HTMLAudioElement playback
-      }
+      void this.ctx.resume().catch(() => {});
     }
-    if (reqId !== this.playRequestId) return;
 
     if (isRemoteUrl) {
       this.audio.crossOrigin = 'anonymous';
@@ -189,10 +184,8 @@ export class WinampAudioEngine {
 
     const isSameSrc = this.audio.src === url;
     if (!isSameSrc) {
-      this.audio.pause();
       this.audio.src = url;
       this.audio.currentTime = 0;
-      this.audio.load();
     } else {
       // Always rewind to 0 so Repeat on a 1-track playlist or restarting the current song works reliably
       this.audio.currentTime = 0;
@@ -201,7 +194,7 @@ export class WinampAudioEngine {
     const attemptPlay = async (): Promise<boolean> => {
       try {
         if (this.ctx && this.ctx.state === 'suspended') {
-          void this.ctx.resume();
+          void this.ctx.resume().catch(() => {});
         }
         await this.audio.play();
         return true;
@@ -213,9 +206,9 @@ export class WinampAudioEngine {
     let started = await attemptPlay();
     if (reqId !== this.playRequestId) return;
 
-    // On mobile browsers & WebView, calling play() right after load() can reject before buffers are ready — wait for canplay and retry once
+    // On mobile browsers & WebView, calling play() right after src change can reject before buffers are ready — wait for canplay and retry once
     if (!started) {
-      await this.waitForCanPlay(3500);
+      await this.waitForCanPlay(3000);
       if (reqId !== this.playRequestId) return;
       started = await attemptPlay();
       if (reqId !== this.playRequestId) return;

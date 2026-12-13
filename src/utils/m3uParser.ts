@@ -6,10 +6,18 @@ export interface ParsedPlaylistEntry {
   isHttpUrl: boolean;
 }
 
-/** Decode legacy Windows-1252 / ISO-8859-1 or modern UTF-8 playlist text safely */
+/** Decode legacy UTF-16, Windows-1252 / ISO-8859-1, or modern UTF-8 playlist text safely */
 export async function readPlaylistText(file: File): Promise<string> {
   const buffer = await file.arrayBuffer();
   const bytes = new Uint8Array(buffer);
+
+  // Detect UTF-16LE / UTF-16BE BOM (often produced by older Windows tools / Notepad)
+  if (bytes.length >= 2 && bytes[0] === 0xff && bytes[1] === 0xfe) {
+    return new TextDecoder('utf-16le').decode(bytes.subarray(2));
+  }
+  if (bytes.length >= 2 && bytes[0] === 0xfe && bytes[1] === 0xff) {
+    return new TextDecoder('utf-16be').decode(bytes.subarray(2));
+  }
 
   // Strip UTF-8 BOM if present
   let start = 0;
