@@ -496,10 +496,10 @@ export const MainWindow: React.FC<MainWindowProps> = ({
             </div>
 
             {/* LEFT LCD: Play status + Digital Clock + Spectrum Analyzer */}
-            <div className="flex flex-col justify-between px-1.5 py-1 shrink-0" style={{ width: 88 }}>
+            <div className="flex flex-col justify-between px-1 py-1 shrink-0" style={{ width: 84 }}>
               <div className="flex items-center justify-between">
                 {/* Status Play/Pause/Stop Icon */}
-                <div className="w-[11px] flex items-center justify-center" title={playState}>
+                <div className="w-[10px] flex items-center justify-center" title={playState}>
                   {playState === 'playing' && (
                     <span className="text-[8px] leading-none" style={{ color: skin.lcdDigitColor }}>
                       ▶
@@ -522,7 +522,7 @@ export const MainWindow: React.FC<MainWindowProps> = ({
                   type="button"
                   onClick={() => setTimeRemainingMode((v) => !v)}
                   title="Clicca per alternare tempo trascorso / rimanente"
-                  className="font-winamp-pixel text-[14px] leading-none tracking-[0.04em] cursor-pointer"
+                  className="font-winamp-pixel text-[14px] leading-none tracking-[0.03em] cursor-pointer"
                   style={{
                     color: skin.lcdDigitColor,
                     textShadow: `0 0 6px ${skin.lcdDigitGlow}`,
@@ -547,7 +547,7 @@ export const MainWindow: React.FC<MainWindowProps> = ({
             {/* RIGHT SIDE OF LCD: Marquee + Bitrate/Stereo + Curved Chassis Cutout for Vol/Bal/EQ/PL */}
             <div className="flex-1 flex flex-col justify-between min-w-0">
               {/* Top Marquee + Info Rows */}
-              <div className="px-1.5 pt-[3px] pb-[1px]">
+              <div className="px-1 pt-[3px] pb-[1px]">
                 {/* Scrolling Song Title Marquee */}
                 <div
                   className="font-winamp-pixel text-[8px] leading-[11px] whitespace-nowrap overflow-hidden tracking-[0.02em]"
@@ -557,8 +557,8 @@ export const MainWindow: React.FC<MainWindowProps> = ({
                 </div>
 
                 {/* Bitrate + Sample Rate + MONO / STEREO */}
-                <div className="flex items-center justify-between mt-[2px]">
-                  <div className="flex items-center gap-1.5 font-winamp-pixel text-[7px] leading-none">
+                <div className="flex items-center justify-between gap-1 mt-[2px]">
+                  <div className="flex items-center gap-[3px] font-winamp-pixel text-[6px] leading-none whitespace-nowrap">
                     <span style={{ color: skin.lcdDigitColor }}>
                       {currentTrack?.bitrate ?? 128}
                     </span>
@@ -569,7 +569,7 @@ export const MainWindow: React.FC<MainWindowProps> = ({
                     <span style={{ color: skin.lcdTextColor, opacity: 0.85 }}>KHZ</span>
                   </div>
 
-                  <div className="flex items-center gap-1 font-winamp-pixel text-[6.5px] leading-none">
+                  <div className="flex items-center gap-[2px] font-winamp-pixel text-[6px] leading-none shrink-0">
                     <span
                       className="px-[2px] py-[1px]"
                       style={{
@@ -580,7 +580,7 @@ export const MainWindow: React.FC<MainWindowProps> = ({
                       MONO
                     </span>
                     <span
-                      className="px-[3px] py-[1px]"
+                      className="px-[2px] py-[1px]"
                       style={{
                         color: (currentTrack?.channels ?? 'STEREO') === 'STEREO' ? skin.lcdBadgeActiveText : skin.lcdDimColor,
                         background: (currentTrack?.channels ?? 'STEREO') === 'STEREO' ? skin.lcdBadgeActiveBg : 'transparent',

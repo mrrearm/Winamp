@@ -116,7 +116,7 @@ export const PlaylistWindow: React.FC<PlaylistWindowProps> = ({
     const startY = e.clientY;
     const startH = height;
     const onMove = (ev: PointerEvent) => {
-      const nextH = Math.max(116, Math.min(360, startH + (ev.clientY - startY)));
+      const nextH = Math.max(116, Math.min(560, startH + (ev.clientY - startY)));
       onResizeHeight(nextH);
     };
     const onUp = () => {

@@ -113,7 +113,7 @@ class MainActivity : AppCompatActivity() {
                 WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
             )
             view.setPadding(bars.left, bars.top, bars.right, bars.bottom)
-            windowInsets
+            WindowInsetsCompat.CONSUMED
         }
 
         webView = WebView(this).apply {
@@ -130,6 +130,7 @@ class MainActivity : AppCompatActivity() {
         configureWebView(webView)
         rootContainer.addView(webView)
         setContentView(rootContainer)
+        ViewCompat.requestApplyInsets(rootContainer)
 
         webViewRef = WeakReference(webView)
         requestAppPermissions()

@@ -116,15 +116,45 @@ export default function App() {
   const initialPrefs = useMemo(() => loadPrefs(), []);
   const initialScreenshotPreset = DEFAULT_EQ_PRESETS[1];
 
-  // Viewport tracking for responsive mobile scaling
+  // Viewport & stage tracking for responsive mobile full-screen adaptation
+  const mainRef = useRef<HTMLElement | null>(null);
   const [viewportWidth, setViewportWidth] = useState<number>(() =>
     typeof window !== 'undefined' ? window.innerWidth : 1280
   );
+  const [viewportHeight, setViewportHeight] = useState<number>(() =>
+    typeof window !== 'undefined' ? window.innerHeight : 800
+  );
+  const [mainSize, setMainSize] = useState<{ width: number; height: number }>({
+    width: typeof window !== 'undefined' ? window.innerWidth : 1280,
+    height: typeof window !== 'undefined' ? Math.max(300, window.innerHeight - 48) : 744,
+  });
 
   useEffect(() => {
-    const onResize = () => setViewportWidth(window.innerWidth);
+    const onResize = () => {
+      setViewportWidth(window.innerWidth);
+      setViewportHeight(window.innerHeight);
+    };
     window.addEventListener('resize', onResize);
-    return () => window.removeEventListener('resize', onResize);
+    window.visualViewport?.addEventListener('resize', onResize);
+    return () => {
+      window.removeEventListener('resize', onResize);
+      window.visualViewport?.removeEventListener('resize', onResize);
+    };
+  }, []);
+
+  useEffect(() => {
+    const el = mainRef.current;
+    if (!el) return;
+    const syncSize = () => {
+      setMainSize({ width: el.clientWidth, height: el.clientHeight });
+    };
+    syncSize();
+    if (typeof ResizeObserver !== 'undefined') {
+      const ro = new ResizeObserver(syncSize);
+      ro.observe(el);
+      return () => ro.disconnect();
+    }
+    return undefined;
   }, []);
 
   const isMobile = viewportWidth < 768;
@@ -134,7 +164,7 @@ export default function App() {
   const [backdropId, setBackdropId] = useState<string>(initialPrefs.backdropId ?? 'studio-slate');
   const [playerScale, setPlayerScale] = useState<number>(() => {
     if (initialPrefs.scale) return initialPrefs.scale;
-    if (typeof window !== 'undefined' && window.innerWidth < 640) return 1.25;
+    if (typeof window !== 'undefined' && window.innerWidth < 640) return 1.35;
     if (typeof window !== 'undefined' && window.innerWidth < 1200) return 1.35;
     return 1.5;
   });
@@ -143,13 +173,13 @@ export default function App() {
   );
   const [mobileMenuOpen, setMobileMenuOpen] = useState<boolean>(false);
 
-  // Clamp scale on narrow screens so Winamp always fits horizontally with zero horizontal overflow
+  // On mobile, auto-fit Winamp cleanly to the full phone width with minimal side breathing room and zero horizontal overflow
   const effectiveScale = useMemo(() => {
-    const maxAllowed = Math.max(0.85, (viewportWidth - 16) / 275);
-    return viewportWidth < 768
-      ? Math.min(playerScale, Math.floor(maxAllowed * 100) / 100)
-      : playerScale;
-  }, [playerScale, viewportWidth]);
+    if (!isMobile) return playerScale;
+    const availW = Math.max(260, mainSize.width || viewportWidth);
+    const fitScale = Math.floor(((availW - 8) / 275) * 100) / 100;
+    return Math.max(0.95, Math.min(2.2, fitScale));
+  }, [isMobile, playerScale, mainSize.width, viewportWidth]);
 
   // Audio playback & IndexedDB library state
   const [tracks, setTracks] = useState<Track[]>(INITIAL_DEMO_TRACKS);
@@ -192,6 +222,7 @@ export default function App() {
     pl: false,
   });
   const [plHeight, setPlHeight] = useState<number>(154);
+  const [mobilePlHeightOverride, setMobilePlHeightOverride] = useState<number | null>(null);
   const [positions, setPositions] = useState<Record<WindowId, WindowPosition>>({
     main: { x: 0, y: 0 },
     eq: { x: 0, y: 116 },
@@ -829,6 +860,7 @@ export default function App() {
 
   // Re-stack / magnetically dock all windows neatly
   const resetWindowStack = useCallback(() => {
+    setMobilePlHeightOverride(null);
     const mainH = shaded.main ? 16 : 116;
     const eqH = shaded.eq ? 16 : 116;
     const plH = shaded.pl ? 16 : plHeight;
@@ -888,6 +920,7 @@ export default function App() {
     setAlwaysOnTop(false);
     setShaded({ main: false, eq: false, pl: false });
     setPlHeight(154);
+    setMobilePlHeightOverride(null);
     setPositions({
       main: { x: 0, y: 0 },
       eq: { x: 0, y: 116 },
@@ -936,9 +969,10 @@ export default function App() {
     });
   }, []);
 
-  // Magnetic Window Dragging
+  // Magnetic Window Dragging (desktop only; mobile keeps windows docked vertically for clean touch scroll)
   const startWindowDrag = useCallback(
     (winId: WindowId) => (e: React.PointerEvent) => {
+      if (isMobile) return;
       if (e.button !== 0 && e.pointerType === 'mouse') return;
       e.preventDefault();
       setZOrder((prev) => [...prev.filter((id) => id !== winId), winId]);
@@ -1008,7 +1042,7 @@ export default function App() {
       window.addEventListener('pointermove', onMove);
       window.addEventListener('pointerup', onUp);
     },
-    [positions, effectiveScale, shaded, plHeight, showEq, showPl, showVis]
+    [isMobile, positions, effectiveScale, shaded, plHeight, showEq, showPl, showVis]
   );
 
   // Authentic Winamp Keyboard Shortcuts
@@ -1104,15 +1138,43 @@ export default function App() {
     [tracks, trackInfoTargetId]
   );
 
+  // Adaptive mobile playlist height: fills the remaining safe viewport height cleanly without overlapping system bars
+  const autoMobilePlHeight = useMemo(() => {
+    const mainH = shaded.main ? 16 : 116;
+    const eqH = showEq ? (shaded.eq ? 16 : 116) : 0;
+    const availH = Math.max(300, mainSize.height || viewportHeight - 48);
+    const availUnscaledH = Math.floor((availH - 8) / effectiveScale);
+    return Math.max(154, Math.min(540, availUnscaledH - mainH - eqH));
+  }, [shaded.main, shaded.eq, showEq, mainSize.height, viewportHeight, effectiveScale]);
+
+  const effectivePlHeight = isMobile ? (mobilePlHeightOverride ?? autoMobilePlHeight) : plHeight;
+
+  // On mobile keep windows cleanly docked vertically so toggling EQ/PL leaves zero empty gaps
+  const effectivePositions = useMemo(() => {
+    if (!isMobile) return positions;
+    const mainH = shaded.main ? 16 : 116;
+    const eqH = showEq ? (shaded.eq ? 16 : 116) : 0;
+    const plH = showPl ? (shaded.pl ? 16 : effectivePlHeight) : 0;
+    return {
+      main: { x: 0, y: 0 },
+      eq: { x: 0, y: mainH },
+      pl: { x: 0, y: mainH + eqH },
+      vis: { x: 0, y: mainH + eqH + plH },
+    };
+  }, [isMobile, positions, shaded.main, shaded.eq, shaded.pl, showEq, showPl, effectivePlHeight]);
+
   // Compute exact unscaled bounding dimensions of visible stack for clean centering & mobile scrolling
   const stackUnscaledWidth = showVis && !isMobile ? 560 : 275;
   const stackUnscaledHeight = useMemo(() => {
     const mainH = shaded.main ? 16 : 116;
     const eqH = showEq ? (shaded.eq ? 16 : 116) : 0;
-    const plH = showPl ? (shaded.pl ? 16 : plHeight) : 0;
-    const visExtra = showVis && isMobile ? 184 : 0;
-    return Math.max(380, mainH + eqH + plH + visExtra + 12);
-  }, [shaded.main, shaded.eq, shaded.pl, showEq, showPl, plHeight, showVis, isMobile]);
+    const plH = showPl ? (shaded.pl ? 16 : effectivePlHeight) : 0;
+    const visExtra = showVis && isMobile ? 180 : 0;
+    if (isMobile) {
+      return mainH + eqH + plH + visExtra;
+    }
+    return Math.max(380, mainH + eqH + plH + 12);
+  }, [shaded.main, shaded.eq, shaded.pl, showEq, showPl, effectivePlHeight, showVis, isMobile]);
 
   return (
     <div className="min-h-[100dvh] h-[100dvh] flex flex-col bg-[#0b0f17] text-slate-100 overflow-hidden">
@@ -1130,7 +1192,7 @@ export default function App() {
       />
 
       {/* CLEAN 3-ZONE TOP NAVIGATION BAR WITH WINAMP ICON & RESPONSIVE MOBILE MENU */}
-      <header className="h-14 px-3.5 sm:px-5 md:px-6 flex items-center justify-between gap-4 md:gap-8 bg-[#0e131e] border-b border-slate-800/90 shrink-0 z-40 relative">
+      <header className="h-12 md:h-14 px-3 sm:px-5 md:px-6 flex items-center justify-between gap-3 md:gap-8 bg-[#0e131e] border-b border-slate-800/90 shrink-0 z-40 relative">
         {/* Zone 1: Iconic Winamp Lightning Icon + Single-line Brand Wordmark */}
         <a
           href="#top"
@@ -1197,7 +1259,7 @@ export default function App() {
           <button
             type="button"
             onClick={() => fileInputRef.current?.click()}
-            className="px-3 sm:px-4 py-2 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-500 rounded-lg transition-colors whitespace-nowrap shrink-0 flex items-center gap-1.5 cursor-pointer"
+            className="px-3 sm:px-4 py-1.5 md:py-2 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-500 rounded-lg transition-colors whitespace-nowrap shrink-0 flex items-center gap-1.5 cursor-pointer"
           >
             <Upload className="w-3.5 h-3.5" />
             <span>Carica MP3</span>
@@ -1207,7 +1269,7 @@ export default function App() {
             type="button"
             onClick={() => setMobileMenuOpen((v) => !v)}
             aria-label={mobileMenuOpen ? 'Chiudi menu' : 'Apri menu'}
-            className="md:hidden w-10 h-10 flex items-center justify-center rounded-lg bg-slate-800/80 border border-slate-700 text-slate-100 hover:bg-slate-700 transition-colors cursor-pointer"
+            className="md:hidden w-9 h-9 flex items-center justify-center rounded-lg bg-slate-800/80 border border-slate-700 text-slate-100 hover:bg-slate-700 transition-colors cursor-pointer"
           >
             {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </button>
@@ -1218,9 +1280,9 @@ export default function App() {
           <>
             <div
               onClick={() => setMobileMenuOpen(false)}
-              className="fixed inset-0 top-14 bg-black/60 z-40 md:hidden"
+              className="fixed inset-0 top-12 bg-black/60 z-40 md:hidden"
             />
-            <div className="absolute left-0 right-0 top-14 z-50 md:hidden bg-[#121826] border-b border-slate-700/90 shadow-2xl p-3 space-y-1">
+            <div className="absolute left-0 right-0 top-12 z-50 md:hidden bg-[#121826] border-b border-slate-700/90 shadow-2xl p-3 space-y-1">
               {[
                 {
                   label: 'Temi & Skin Storiche',
@@ -1310,7 +1372,8 @@ export default function App() {
       <div className="flex-1 flex min-h-0 relative overflow-hidden">
         {/* Interactive Retro Desktop Stage — strict vertical-only scroll on mobile */}
         <main
-          className="flex-1 relative overflow-y-auto overflow-x-hidden flex flex-col items-center justify-start md:justify-center px-2 py-4 sm:p-6 md:p-10 w-full max-w-full"
+          ref={mainRef}
+          className="flex-1 relative overflow-y-auto overflow-x-hidden flex flex-col items-center justify-start md:justify-center px-1 py-1 md:p-10 w-full max-w-full"
           style={{ background: backdrop.cssBackground }}
           onDragOver={(e) => {
             if (e.dataTransfer.types.includes('Files')) {
@@ -1352,7 +1415,7 @@ export default function App() {
 
           {/* Scaled Winamp Window Stack Container */}
           <div
-            className="relative shrink-0 my-auto"
+            className="relative shrink-0 md:my-auto"
             style={{
               width: stackUnscaledWidth * effectiveScale,
               height: stackUnscaledHeight * effectiveScale,
@@ -1370,8 +1433,8 @@ export default function App() {
               <div
                 style={{
                   position: 'absolute',
-                  left: positions.main.x,
-                  top: positions.main.y,
+                  left: effectivePositions.main.x,
+                  top: effectivePositions.main.y,
                   zIndex: zOrder.indexOf('main') + (alwaysOnTop ? 20 : 10),
                 }}
               >
@@ -1433,8 +1496,8 @@ export default function App() {
                 <div
                   style={{
                     position: 'absolute',
-                    left: positions.eq.x,
-                    top: positions.eq.y,
+                    left: effectivePositions.eq.x,
+                    top: effectivePositions.eq.y,
                     zIndex: zOrder.indexOf('eq') + 10,
                   }}
                 >
@@ -1494,8 +1557,8 @@ export default function App() {
                 <div
                   style={{
                     position: 'absolute',
-                    left: positions.pl.x,
-                    top: positions.pl.y,
+                    left: effectivePositions.pl.x,
+                    top: effectivePositions.pl.y,
                     zIndex: zOrder.indexOf('pl') + 10,
                   }}
                 >
@@ -1506,9 +1569,9 @@ export default function App() {
                     selectedTrackIds={selectedTrackIds}
                     currentTime={currentTime}
                     shaded={shaded.pl}
-                    height={plHeight}
+                    height={effectivePlHeight}
                     onStartDrag={startWindowDrag('pl')}
-                    onResizeHeight={setPlHeight}
+                    onResizeHeight={(h) => (isMobile ? setMobilePlHeightOverride(h) : setPlHeight(h))}
                     onSelectTrack={(id, multi) => {
                       setSelectedTrackIds((prev) => {
                         if (!multi) return [id];
@@ -1595,8 +1658,8 @@ export default function App() {
                 <div
                   style={{
                     position: 'absolute',
-                    left: positions.vis.x,
-                    top: positions.vis.y,
+                    left: effectivePositions.vis.x,
+                    top: effectivePositions.vis.y,
                     zIndex: zOrder.indexOf('vis') + 10,
                   }}
                 >
@@ -1633,9 +1696,9 @@ export default function App() {
           <>
             <div
               onClick={() => setShowSkinPanel(false)}
-              className="fixed inset-0 top-14 bg-black/55 z-30 lg:hidden"
+              className="fixed inset-0 top-12 md:top-14 bg-black/55 z-30 lg:hidden"
             />
-            <div className="fixed inset-y-14 right-0 z-40 w-[340px] max-w-[92vw] lg:static lg:inset-auto lg:w-[360px] shrink-0 shadow-2xl lg:shadow-none">
+            <div className="fixed top-12 md:top-14 bottom-0 right-0 z-40 w-[340px] max-w-[92vw] lg:static lg:inset-auto lg:w-[360px] shrink-0 shadow-2xl lg:shadow-none">
               <SkinGalleryPanel
                 activeSkinId={skinId}
                 activeBackdropId={backdropId}
