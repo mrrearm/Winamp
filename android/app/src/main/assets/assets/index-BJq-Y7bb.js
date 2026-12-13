@@ -13486,7 +13486,7 @@ var ExportM3uModal = ({ m3uContent, onClose }) => {
 };
 var AboutModal = ({ onClose }) => {
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ModalShell, {
-		title: "Winamp Online — Info & Scorciatoie",
+		title: typeof window !== "undefined" && Boolean(window.AndroidWinamp) ? "Winamp — Info & Scorciatoie" : "Winamp Online — Info & Scorciatoie",
 		maxWidthClass: "max-w-lg",
 		onClose,
 		footer: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
@@ -17150,7 +17150,8 @@ function App() {
 		engineRef.current?.seek(sec);
 	}, []);
 	(0, import_react.useEffect)(() => {
-		const title = currentTrack?.title ?? "Winamp Online";
+		const isAndroidApp = typeof window !== "undefined" && Boolean(window.AndroidWinamp);
+		const title = currentTrack?.title ?? (isAndroidApp ? "Winamp" : "Winamp Online");
 		const artist = currentTrack?.artist ?? "Nullsoft Classic";
 		const album = currentTrack?.album ?? "Winamp Playlist";
 		if ("mediaSession" in navigator) try {
@@ -17728,7 +17729,7 @@ function App() {
 							resetWindowStack();
 						},
 						className: "flex items-center gap-2.5 text-base font-bold tracking-tight text-white whitespace-nowrap shrink-0",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(WinampHeaderLogo, {}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Winamp Online" })]
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(WinampHeaderLogo, {}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: typeof window !== "undefined" && Boolean(window.AndroidWinamp) ? "Winamp" : "Winamp Online" })]
 					}),
 					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("nav", {
 						className: "hidden md:flex items-center gap-6 lg:gap-7 text-sm font-medium text-slate-300",

@@ -146,14 +146,14 @@ class MainActivity : AppCompatActivity() {
             }
         })
 
-        // Serve Vite dist/ from secure virtual https origin so IndexedDB & Web Audio API work flawlessly
-        webView.loadUrl("https://appassets.androidplatform.net/assets/index.html")
+        // Serve Vite dist/ from root of virtual https origin so /assets/*.js and /assets/*.css resolve cleanly
+        webView.loadUrl("https://appassets.androidplatform.net/index.html")
     }
 
     @SuppressLint("SetJavaScriptEnabled")
     private fun configureWebView(wv: WebView) {
         val assetLoader = WebViewAssetLoader.Builder()
-            .addPathHandler("/assets/", WebViewAssetLoader.AssetsPathHandler(this))
+            .addPathHandler("/", WebViewAssetLoader.AssetsPathHandler(this))
             .build()
 
         wv.settings.apply {
@@ -179,7 +179,14 @@ class MainActivity : AppCompatActivity() {
                 view: WebView,
                 request: WebResourceRequest
             ): WebResourceResponse? {
-                return assetLoader.shouldInterceptRequest(request.url)
+                val response = assetLoader.shouldInterceptRequest(request.url) ?: return null
+                val path = request.url.path.orEmpty().lowercase()
+                if ((path.endsWith(".js") || path.endsWith(".mjs")) &&
+                    (response.mimeType.isNullOrBlank() || response.mimeType == "text/plain")
+                ) {
+                    response.mimeType = "application/javascript"
+                }
+                return response
             }
 
             override fun shouldOverrideUrlLoading(

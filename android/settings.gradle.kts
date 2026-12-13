@@ -14,5 +14,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "WinampOnline"
+rootProject.name = "Winamp"
 include(":app")

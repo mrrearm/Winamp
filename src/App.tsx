@@ -516,7 +516,10 @@ export default function App() {
 
   // Sync Media Session API (lock-screen controls) + Android Native Foreground Media Service Bridge
   useEffect(() => {
-    const title = currentTrack?.title ?? 'Winamp Online';
+    const isAndroidApp =
+      typeof window !== 'undefined' &&
+      Boolean((window as unknown as { AndroidWinamp?: unknown }).AndroidWinamp);
+    const title = currentTrack?.title ?? (isAndroidApp ? 'Winamp' : 'Winamp Online');
     const artist = currentTrack?.artist ?? 'Nullsoft Classic';
     const album = currentTrack?.album ?? 'Winamp Playlist';
 
@@ -1138,7 +1141,12 @@ export default function App() {
           className="flex items-center gap-2.5 text-base font-bold tracking-tight text-white whitespace-nowrap shrink-0"
         >
           <WinampHeaderLogo />
-          <span>Winamp Online</span>
+          <span>
+            {typeof window !== 'undefined' &&
+            Boolean((window as unknown as { AndroidWinamp?: unknown }).AndroidWinamp)
+              ? 'Winamp'
+              : 'Winamp Online'}
+          </span>
         </a>
 
         {/* Zone 2: Clean Desktop Navigation Links (zero horizontal scroll!) */}

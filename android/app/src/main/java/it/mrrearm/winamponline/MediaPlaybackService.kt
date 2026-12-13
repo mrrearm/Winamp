@@ -49,7 +49,7 @@ class MediaPlaybackService : Service() {
     private var focusRequest: AudioFocusRequest? = null
 
     private var isPlaying = false
-    private var currentTitle = "Winamp Online"
+    private var currentTitle = "Winamp"
     private var currentArtist = "Nullsoft Classic"
     private var currentAlbum = "Winamp Playlist"
 
@@ -308,7 +308,7 @@ class MediaPlaybackService : Service() {
                 "Riproduzione Audio Winamp",
                 NotificationManager.IMPORTANCE_LOW
             ).apply {
-                description = "Controlli multimediali e riproduzione in background di Winamp Online"
+                description = "Controlli multimediali e riproduzione in background di Winamp"
                 setShowBadge(false)
             }
             val nm = getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager

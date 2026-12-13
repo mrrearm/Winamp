@@ -691,7 +691,12 @@ export const AboutModal: React.FC<AboutModalProps> = ({ onClose }) => {
 
   return (
     <ModalShell
-      title="Winamp Online — Info & Scorciatoie"
+      title={
+        typeof window !== 'undefined' &&
+        Boolean((window as unknown as { AndroidWinamp?: unknown }).AndroidWinamp)
+          ? 'Winamp — Info & Scorciatoie'
+          : 'Winamp Online — Info & Scorciatoie'
+      }
       maxWidthClass="max-w-lg"
       onClose={onClose}
       footer={
