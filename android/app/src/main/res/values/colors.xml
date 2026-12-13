@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="winamp_status_bar">#0E131E</color>
+    <color name="winamp_nav_bar">#0B0F17</color>
+    <color name="winamp_bg">#0B0F17</color>
+</resources>

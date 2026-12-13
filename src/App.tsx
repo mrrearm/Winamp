@@ -1,0 +1,1713 @@
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { WinampAudioEngine } from './audio/WinampAudioEngine';
+import { getDemoTrackBlobUrl, INITIAL_DEMO_TRACKS } from './audio/demoTracks';
+import {
+  AboutModal,
+  AddUrlModal,
+  ExportM3uModal,
+  SavedPlaylistsModal,
+  TrackInfoModal,
+} from './components/Modals';
+import { SkinGalleryPanel } from './components/SkinGalleryPanel';
+import { EqualizerWindow } from './components/winamp/EqualizerWindow';
+import { MainWindow } from './components/winamp/MainWindow';
+import { PlaylistWindow } from './components/winamp/PlaylistWindow';
+import { VisualizerWindow } from './components/winamp/VisualizerWindow';
+import { DEFAULT_EQ_PRESETS } from './data/eqPresets';
+import { DESKTOP_BACKDROPS, WINAMP_SKINS } from './data/skins';
+import {
+  deleteSavedPlaylist,
+  deleteStoredAudioById,
+  getAllSavedPlaylists,
+  getAllStoredAudio,
+  hydrateTracksFromDb,
+  loadCurrentSession,
+  markAudioPlayed,
+  saveAudioBlob,
+  saveCurrentSession,
+  SavedPlaylistRecord,
+  saveNamedPlaylist,
+  StoredAudioRecord,
+  updateStoredAudioMeta,
+} from './storage/audioDb';
+import { EqPreset, Track, VisualizerMode, WindowId, WindowPosition } from './types/winamp';
+import { Menu, Upload, X } from 'lucide-react';
+
+const STORAGE_KEY = 'winamp_online_prefs_v2';
+
+interface SavedPrefs {
+  skinId: string;
+  backdropId: string;
+  scale: number;
+  volume: number;
+  balance: number;
+  shuffle: boolean;
+  repeat: boolean;
+  eqEnabled: boolean;
+  autoEq: boolean;
+  preamp: number;
+  bands: number[];
+  activePresetId: string;
+  customPresets: EqPreset[];
+}
+
+function loadPrefs(): Partial<SavedPrefs> {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return {};
+    return JSON.parse(raw) as Partial<SavedPrefs>;
+  } catch {
+    return {};
+  }
+}
+
+function parseFilenameToTrackMeta(fileName: string): { artist: string; title: string } {
+  const withoutExt = fileName.replace(/\.[^/.]+$/, '').replace(/_/g, ' ').trim();
+  const dashIdx = withoutExt.indexOf(' - ');
+  if (dashIdx > 0) {
+    return {
+      artist: withoutExt.slice(0, dashIdx).trim(),
+      title: withoutExt.slice(dashIdx + 3).trim(),
+    };
+  }
+  return { artist: 'Artista Sconosciuto', title: withoutExt || 'Traccia Audio' };
+}
+
+function readAudioFileDuration(url: string): Promise<number> {
+  return new Promise((resolve) => {
+    const el = new Audio();
+    el.preload = 'metadata';
+    const done = (val: number) => {
+      el.src = '';
+      resolve(Number.isFinite(val) && val > 0 ? Math.round(val) : 180);
+    };
+    el.onloadedmetadata = () => done(el.duration);
+    el.onerror = () => done(180);
+    el.src = url;
+  });
+}
+
+/** Iconic Winamp Lightning Bolt Brand Emblem for the top header */
+const WinampHeaderLogo: React.FC = () => (
+  <span
+    aria-hidden="true"
+    className="w-7 h-7 rounded-md flex items-center justify-center shrink-0 border border-amber-500/40 bg-gradient-to-b from-slate-800 to-slate-950 shadow-inner"
+  >
+    <svg width="16" height="18" viewBox="0 0 16 18" fill="none">
+      <path
+        d="M9.5 1L2 10H7.5L5.5 17L14 7.5H8.5L9.5 1Z"
+        fill="url(#header-winamp-bolt)"
+        stroke="#451a03"
+        strokeWidth="0.9"
+        strokeLinejoin="round"
+      />
+      <defs>
+        <linearGradient id="header-winamp-bolt" x1="2" y1="1" x2="14" y2="17" gradientUnits="userSpaceOnUse">
+          <stop stopColor="#fde047" />
+          <stop offset="0.55" stopColor="#f97316" />
+          <stop offset="1" stopColor="#ea580c" />
+        </linearGradient>
+      </defs>
+    </svg>
+  </span>
+);
+
+export default function App() {
+  const initialPrefs = useMemo(() => loadPrefs(), []);
+  const initialScreenshotPreset = DEFAULT_EQ_PRESETS[1];
+
+  // Viewport tracking for responsive mobile scaling
+  const [viewportWidth, setViewportWidth] = useState<number>(() =>
+    typeof window !== 'undefined' ? window.innerWidth : 1280
+  );
+
+  useEffect(() => {
+    const onResize = () => setViewportWidth(window.innerWidth);
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, []);
+
+  const isMobile = viewportWidth < 768;
+
+  // Skin & desktop customization
+  const [skinId, setSkinId] = useState<string>(initialPrefs.skinId ?? 'winamp-classic-98');
+  const [backdropId, setBackdropId] = useState<string>(initialPrefs.backdropId ?? 'studio-slate');
+  const [playerScale, setPlayerScale] = useState<number>(() => {
+    if (initialPrefs.scale) return initialPrefs.scale;
+    if (typeof window !== 'undefined' && window.innerWidth < 640) return 1.25;
+    if (typeof window !== 'undefined' && window.innerWidth < 1200) return 1.35;
+    return 1.5;
+  });
+  const [showSkinPanel, setShowSkinPanel] = useState<boolean>(() =>
+    typeof window !== 'undefined' ? window.innerWidth >= 1024 : true
+  );
+  const [mobileMenuOpen, setMobileMenuOpen] = useState<boolean>(false);
+
+  // Clamp scale on narrow screens so Winamp always fits horizontally with zero horizontal overflow
+  const effectiveScale = useMemo(() => {
+    const maxAllowed = Math.max(0.85, (viewportWidth - 16) / 275);
+    return viewportWidth < 768
+      ? Math.min(playerScale, Math.floor(maxAllowed * 100) / 100)
+      : playerScale;
+  }, [playerScale, viewportWidth]);
+
+  // Audio playback & IndexedDB library state
+  const [tracks, setTracks] = useState<Track[]>(INITIAL_DEMO_TRACKS);
+  const [currentTrackId, setCurrentTrackId] = useState<string | null>(INITIAL_DEMO_TRACKS[0].id);
+  const [selectedTrackIds, setSelectedTrackIds] = useState<string[]>([INITIAL_DEMO_TRACKS[0].id]);
+  const [recentTrackIds, setRecentTrackIds] = useState<string[]>([]);
+  const [savedPlaylists, setSavedPlaylists] = useState<SavedPlaylistRecord[]>([]);
+  const [storedAudioFiles, setStoredAudioFiles] = useState<StoredAudioRecord[]>([]);
+  const [sessionHydrated, setSessionHydrated] = useState<boolean>(false);
+
+  const [playState, setPlayState] = useState<'playing' | 'paused' | 'stopped'>('stopped');
+  const [currentTime, setCurrentTime] = useState<number>(0);
+  const [duration, setDuration] = useState<number>(INITIAL_DEMO_TRACKS[0].duration);
+  const [volume, setVolume] = useState<number>(initialPrefs.volume ?? 0.78);
+  const [balance, setBalance] = useState<number>(initialPrefs.balance ?? 0);
+  const [shuffle, setShuffle] = useState<boolean>(initialPrefs.shuffle ?? false);
+  const [repeat, setRepeat] = useState<boolean>(initialPrefs.repeat ?? true);
+  const [visualizerMode, setVisualizerMode] = useState<VisualizerMode>('spectrum');
+  const [tickerOverride, setTickerOverride] = useState<string | null>(null);
+  const [toastMessage, setToastMessage] = useState<string | null>(null);
+
+  // Equalizer state
+  const [eqEnabled, setEqEnabled] = useState<boolean>(initialPrefs.eqEnabled ?? true);
+  const [autoEq, setAutoEq] = useState<boolean>(initialPrefs.autoEq ?? false);
+  const [preamp, setPreamp] = useState<number>(initialPrefs.preamp ?? initialScreenshotPreset.preamp);
+  const [eqBands, setEqBands] = useState<number[]>(initialPrefs.bands ?? [...initialScreenshotPreset.bands]);
+  const [activePresetId, setActivePresetId] = useState<string>(
+    initialPrefs.activePresetId ?? initialScreenshotPreset.id
+  );
+  const [customPresets, setCustomPresets] = useState<EqPreset[]>(initialPrefs.customPresets ?? []);
+
+  // Windows visibility, shading, resizing & positions (in 1x Winamp pixels)
+  const [showEq, setShowEq] = useState<boolean>(true);
+  const [showPl, setShowPl] = useState<boolean>(true);
+  const [showVis, setShowVis] = useState<boolean>(false);
+  const [alwaysOnTop, setAlwaysOnTop] = useState<boolean>(false);
+  const [shaded, setShaded] = useState<{ main: boolean; eq: boolean; pl: boolean }>({
+    main: false,
+    eq: false,
+    pl: false,
+  });
+  const [plHeight, setPlHeight] = useState<number>(154);
+  const [positions, setPositions] = useState<Record<WindowId, WindowPosition>>({
+    main: { x: 0, y: 0 },
+    eq: { x: 0, y: 116 },
+    pl: { x: 0, y: 232 },
+    vis: { x: 282, y: 0 },
+  });
+  const [zOrder, setZOrder] = useState<WindowId[]>(['main', 'eq', 'pl', 'vis']);
+
+  // Modals
+  const [trackInfoTargetId, setTrackInfoTargetId] = useState<string | null>(null);
+  const [showAddUrlModal, setShowAddUrlModal] = useState<boolean>(false);
+  const [showAboutModal, setShowAboutModal] = useState<boolean>(false);
+  const [showSavedPlaylistsModal, setShowSavedPlaylistsModal] = useState<boolean>(false);
+  const [exportM3uContent, setExportM3uContent] = useState<string | null>(null);
+  const [desktopDragActive, setDesktopDragActive] = useState<boolean>(false);
+
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const engineRef = useRef<WinampAudioEngine | null>(null);
+  const blobUrlCacheRef = useRef<Map<string, string>>(new Map());
+  const tracksRef = useRef<Track[]>(tracks);
+  const currentTrackIdRef = useRef<string | null>(currentTrackId);
+  const shuffleRef = useRef<boolean>(shuffle);
+  const repeatRef = useRef<boolean>(repeat);
+
+  tracksRef.current = tracks;
+  currentTrackIdRef.current = currentTrackId;
+  shuffleRef.current = shuffle;
+  repeatRef.current = repeat;
+
+  const skin = useMemo(
+    () => WINAMP_SKINS.find((s) => s.id === skinId) ?? WINAMP_SKINS[0],
+    [skinId]
+  );
+
+  const backdrop = useMemo(
+    () => DESKTOP_BACKDROPS.find((b) => b.id === backdropId) ?? DESKTOP_BACKDROPS[0],
+    [backdropId]
+  );
+
+  const allPresets = useMemo(
+    () => [...DEFAULT_EQ_PRESETS, ...customPresets],
+    [customPresets]
+  );
+
+  const currentTrackIndex = useMemo(
+    () => tracks.findIndex((t) => t.id === currentTrackId),
+    [tracks, currentTrackId]
+  );
+  const currentTrack = currentTrackIndex >= 0 ? tracks[currentTrackIndex] : tracks[0] ?? null;
+
+  const flashToast = useCallback((msg: string) => {
+    setToastMessage(msg);
+    window.setTimeout(() => {
+      setToastMessage((curr) => (curr === msg ? null : curr));
+    }, 2800);
+  }, []);
+
+  // Refresh saved playlists & stored MP3 library from IndexedDB
+  const refreshLibraryFromDb = useCallback(async () => {
+    const [pls, audioRecs] = await Promise.all([getAllSavedPlaylists(), getAllStoredAudio()]);
+    setSavedPlaylists(pls);
+    setStoredAudioFiles(audioRecs);
+  }, []);
+
+  // On mount: hydrate persisted session (real uploaded MP3s + last playlist + listening history!)
+  useEffect(() => {
+    let active = true;
+    (async () => {
+      const [session, pls, audioRecs] = await Promise.all([
+        loadCurrentSession(),
+        getAllSavedPlaylists(),
+        getAllStoredAudio(),
+      ]);
+      if (!active) return;
+
+      setSavedPlaylists(pls);
+      setStoredAudioFiles(audioRecs);
+
+      if (session && session.tracks.length > 0) {
+        const hydrated = await hydrateTracksFromDb(session.tracks, blobUrlCacheRef.current);
+        if (!active) return;
+        if (hydrated.length > 0) {
+          setTracks(hydrated);
+          const restoredId =
+            session.currentTrackId && hydrated.some((t) => t.id === session.currentTrackId)
+              ? session.currentTrackId
+              : hydrated[0].id;
+          setCurrentTrackId(restoredId);
+          setSelectedTrackIds([restoredId]);
+          const found = hydrated.find((t) => t.id === restoredId);
+          if (found) setDuration(found.duration);
+          setRecentTrackIds(session.recentTrackIds ?? []);
+        }
+      }
+      setSessionHydrated(true);
+    })();
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  // Automatically save current playlist & listening session to IndexedDB whenever it changes
+  useEffect(() => {
+    if (!sessionHydrated) return;
+    void saveCurrentSession(tracks, currentTrackId, recentTrackIds);
+  }, [tracks, currentTrackId, recentTrackIds, sessionHydrated]);
+
+  // Persist lightweight UI preferences in localStorage
+  useEffect(() => {
+    const payload: SavedPrefs = {
+      skinId,
+      backdropId,
+      scale: playerScale,
+      volume,
+      balance,
+      shuffle,
+      repeat,
+      eqEnabled,
+      autoEq,
+      preamp,
+      bands: eqBands,
+      activePresetId,
+      customPresets,
+    };
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+    } catch {
+      // Ignore quota errors
+    }
+  }, [
+    skinId,
+    backdropId,
+    playerScale,
+    volume,
+    balance,
+    shuffle,
+    repeat,
+    eqEnabled,
+    autoEq,
+    preamp,
+    eqBands,
+    activePresetId,
+    customPresets,
+  ]);
+
+  // Keep Visualizer stacked neatly below Playlist on mobile so it never goes off-screen
+  useEffect(() => {
+    if (showVis && isMobile) {
+      const mainH = shaded.main ? 16 : 116;
+      const eqH = showEq ? (shaded.eq ? 16 : 116) : 0;
+      const plH = showPl ? (shaded.pl ? 16 : plHeight) : 0;
+      setPositions((prev) => ({
+        ...prev,
+        vis: { x: prev.main.x, y: prev.main.y + mainH + eqH + plH },
+      }));
+    }
+  }, [showVis, isMobile, shaded.main, shaded.eq, shaded.pl, showEq, showPl, plHeight]);
+
+  // Play a specific track ID (rehydrating demo WAV or IndexedDB MP3 if needed)
+  const playTrackById = useCallback(
+    async (id: string) => {
+      const target = tracksRef.current.find((t) => t.id === id);
+      if (!target || !engineRef.current) return;
+
+      setCurrentTrackId(target.id);
+      setSelectedTrackIds([target.id]);
+      setCurrentTime(0);
+      setDuration(target.duration);
+      setRecentTrackIds((prev) => [target.id, ...prev.filter((x) => x !== target.id)].slice(0, 30));
+
+      if (target.sourceType === 'file') {
+        void markAudioPlayed(target.id).then(() => refreshLibraryFromDb());
+      }
+
+      if (autoEq) {
+        const g = target.genre.toLowerCase();
+        const match =
+          g.includes('rock') || g.includes('industrial')
+            ? DEFAULT_EQ_PRESETS.find((p) => p.id === 'rock')
+            : g.includes('trance') || g.includes('beat') || g.includes('electro')
+              ? DEFAULT_EQ_PRESETS.find((p) => p.id === 'techno')
+              : DEFAULT_EQ_PRESETS.find((p) => p.id === 'pop');
+        if (match) {
+          setPreamp(match.preamp);
+          setEqBands([...match.bands]);
+          setActivePresetId(match.id);
+          engineRef.current.setAllEqBands(match.preamp, match.bands);
+        }
+      }
+
+      try {
+        let playUrl = target.url;
+        if (target.sourceType === 'demo' && target.demoKey) {
+          setTickerOverride('DECODING AUDIO...');
+          playUrl = await getDemoTrackBlobUrl(target.demoKey, target.duration);
+          setTickerOverride(null);
+        }
+        if (playUrl) {
+          await engineRef.current.loadAndPlay(playUrl, target.sourceType === 'url');
+        }
+      } catch {
+        setTickerOverride(null);
+        flashToast('Impossibile riprodurre la traccia selezionata.');
+      }
+    },
+    [autoEq, flashToast, refreshLibraryFromDb]
+  );
+
+  const playNextTrack = useCallback(
+    (autoAdvance = false) => {
+      const list = tracksRef.current;
+      if (list.length === 0) return;
+
+      const idx = list.findIndex((t) => t.id === currentTrackIdRef.current);
+      if (shuffleRef.current && list.length > 1) {
+        let nextIdx = idx;
+        while (nextIdx === idx) {
+          nextIdx = Math.floor(Math.random() * list.length);
+        }
+        void playTrackById(list[nextIdx].id);
+        return;
+      }
+
+      const nextIdx = idx + 1;
+      if (nextIdx < list.length) {
+        void playTrackById(list[nextIdx].id);
+      } else if (repeatRef.current || !autoAdvance) {
+        void playTrackById(list[0].id);
+      } else {
+        engineRef.current?.stop();
+      }
+    },
+    [playTrackById]
+  );
+
+  const playPrevTrack = useCallback(() => {
+    const list = tracksRef.current;
+    if (list.length === 0) return;
+    const idx = list.findIndex((t) => t.id === currentTrackIdRef.current);
+    const prevIdx = idx <= 0 ? list.length - 1 : idx - 1;
+    void playTrackById(list[prevIdx].id);
+  }, [playTrackById]);
+
+  // Initialize singleton Web Audio Engine once
+  useEffect(() => {
+    const engine = new WinampAudioEngine({
+      onTimeUpdate: (curr, dur) => {
+        setCurrentTime(curr);
+        if (dur > 0) setDuration(dur);
+      },
+      onEnded: () => {
+        playNextTrack(true);
+      },
+      onPlayStateChange: (state) => {
+        setPlayState(state);
+      },
+      onError: (msg) => {
+        flashToast(msg);
+      },
+    });
+
+    engine.setVolume(volume);
+    engine.setBalance(balance);
+    engine.setEqEnabled(eqEnabled);
+    engine.setAllEqBands(preamp, eqBands);
+    engineRef.current = engine;
+
+    return () => {
+      engine.destroy();
+      engineRef.current = null;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  useEffect(() => {
+    engineRef.current?.setVolume(volume);
+  }, [volume]);
+
+  useEffect(() => {
+    engineRef.current?.setBalance(balance);
+  }, [balance]);
+
+  useEffect(() => {
+    engineRef.current?.setEqEnabled(eqEnabled);
+  }, [eqEnabled]);
+
+  useEffect(() => {
+    engineRef.current?.setPreamp(preamp);
+  }, [preamp]);
+
+  const handleBandChange = useCallback((index: number, db: number) => {
+    setEqBands((prev) => {
+      const next = [...prev];
+      next[index] = db;
+      return next;
+    });
+    setActivePresetId('custom');
+    engineRef.current?.setEqBand(index, db);
+  }, []);
+
+  const handlePlay = useCallback(() => {
+    if (playState === 'paused') {
+      void engineRef.current?.play();
+      return;
+    }
+    if (currentTrack) {
+      void playTrackById(currentTrack.id);
+    }
+  }, [currentTrack, playState, playTrackById]);
+
+  const handlePause = useCallback(() => {
+    engineRef.current?.pause();
+  }, []);
+
+  const handleStop = useCallback(() => {
+    engineRef.current?.stop();
+  }, []);
+
+  const handleSeek = useCallback((sec: number) => {
+    engineRef.current?.seek(sec);
+  }, []);
+
+  // Sync Media Session API (lock-screen controls) + Android Native Foreground Media Service Bridge
+  useEffect(() => {
+    const title = currentTrack?.title ?? 'Winamp Online';
+    const artist = currentTrack?.artist ?? 'Nullsoft Classic';
+    const album = currentTrack?.album ?? 'Winamp Playlist';
+
+    if ('mediaSession' in navigator) {
+      try {
+        navigator.mediaSession.metadata = new MediaMetadata({
+          title,
+          artist,
+          album,
+          artwork: [
+            { src: '/winamp-icon.png', sizes: '512x512', type: 'image/png' },
+            { src: '/winamp-icon.svg', sizes: 'any', type: 'image/svg+xml' },
+          ],
+        });
+        navigator.mediaSession.playbackState =
+          playState === 'playing' ? 'playing' : playState === 'paused' ? 'paused' : 'none';
+      } catch {
+        // Ignore unsupported browser environments
+      }
+    }
+
+    const androidBridge = (
+      window as unknown as {
+        AndroidWinamp?: {
+          updatePlaybackState?: (isPlaying: boolean, t: string, a: string, al: string) => void;
+        };
+      }
+    ).AndroidWinamp;
+
+    if (androidBridge?.updatePlaybackState) {
+      try {
+        androidBridge.updatePlaybackState(playState === 'playing', title, artist, album);
+      } catch {
+        // Ignore bridge errors
+      }
+    }
+  }, [playState, currentTrack]);
+
+  // Register MediaSession & Android lock-screen notification action handlers
+  useEffect(() => {
+    if ('mediaSession' in navigator) {
+      const safeSet = (action: MediaSessionAction, fn: MediaSessionActionHandler | null) => {
+        try {
+          navigator.mediaSession.setActionHandler(action, fn);
+        } catch {
+          // Action not supported
+        }
+      };
+      safeSet('play', () => handlePlay());
+      safeSet('pause', () => handlePause());
+      safeSet('stop', () => handleStop());
+      safeSet('previoustrack', () => playPrevTrack());
+      safeSet('nexttrack', () => playNextTrack(false));
+      safeSet('seekto', (details) => {
+        if (typeof details.seekTime === 'number') handleSeek(details.seekTime);
+      });
+    }
+
+    const win = window as unknown as {
+      __winampAndroidControl?: (action: string) => void;
+    };
+    win.__winampAndroidControl = (action: string) => {
+      if (action === 'play') handlePlay();
+      else if (action === 'pause') handlePause();
+      else if (action === 'toggle') {
+        if (playState === 'playing') handlePause();
+        else handlePlay();
+      } else if (action === 'stop') handleStop();
+      else if (action === 'next') playNextTrack(false);
+      else if (action === 'prev') playPrevTrack();
+    };
+
+    return () => {
+      delete win.__winampAndroidControl;
+    };
+  }, [handlePlay, handlePause, handleStop, handleSeek, playNextTrack, playPrevTrack, playState]);
+
+  // Import local audio files & save them persistently in IndexedDB!
+  const handleAddAudioFiles = useCallback(
+    async (fileList: FileList | File[]) => {
+      const files = Array.from(fileList).filter(
+        (f) => f.type.startsWith('audio/') || /\.(mp3|wav|ogg|flac|m4a|aac|webm)$/i.test(f.name)
+      );
+      if (files.length === 0) {
+        flashToast('Nessun file audio supportato (.mp3, .wav, .ogg, .flac, .m4a).');
+        return;
+      }
+
+      const newTracks: Track[] = [];
+      for (const file of files) {
+        const blobUrl = URL.createObjectURL(file);
+        const dur = await readAudioFileDuration(blobUrl);
+        const { artist, title } = parseFilenameToTrackMeta(file.name);
+        const id = `file-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+        blobUrlCacheRef.current.set(id, blobUrl);
+
+        const track: Track = {
+          id,
+          artist,
+          title,
+          album: 'MP3 Salvati',
+          year: String(new Date().getFullYear()),
+          genre: 'Audio Locale',
+          duration: dur,
+          bitrate: 192,
+          sampleRate: 44,
+          channels: 'STEREO',
+          sourceType: 'file',
+          url: blobUrl,
+          fileName: file.name,
+        };
+        await saveAudioBlob(track, file);
+        newTracks.push(track);
+      }
+
+      setTracks((prev) => [...prev, ...newTracks]);
+      await refreshLibraryFromDb();
+
+      flashToast(
+        newTracks.length === 1
+          ? `Salvato e aggiunto: ${newTracks[0].title}`
+          : `Salvati ${newTracks.length} MP3 nella libreria`
+      );
+      if (playState === 'stopped' && newTracks[0]) {
+        setTimeout(() => void playTrackById(newTracks[0].id), 60);
+      }
+    },
+    [flashToast, playState, playTrackById, refreshLibraryFromDb]
+  );
+
+  // Save named playlist (persisting all real uploaded MP3 references!)
+  const handleSaveNamedPlaylist = useCallback(
+    async (name: string) => {
+      if (tracks.length === 0) return;
+      await saveNamedPlaylist(name, tracks);
+      await refreshLibraryFromDb();
+      flashToast(`Playlist “${name}” salvata con ${tracks.length} brani`);
+    },
+    [tracks, refreshLibraryFromDb, flashToast]
+  );
+
+  // Load a saved playlist & rehydrate all real MP3 blobs from IndexedDB
+  const handleLoadSavedPlaylist = useCallback(
+    async (playlist: SavedPlaylistRecord) => {
+      const hydrated = await hydrateTracksFromDb(playlist.tracks, blobUrlCacheRef.current);
+      if (hydrated.length === 0) {
+        flashToast('I file audio di questa playlist non sono più presenti nel browser.');
+        return;
+      }
+      setTracks(hydrated);
+      setCurrentTrackId(hydrated[0].id);
+      setSelectedTrackIds([hydrated[0].id]);
+      setDuration(hydrated[0].duration);
+      flashToast(`Caricata “${playlist.name}” (${hydrated.length} brani)`);
+      setTimeout(() => void playTrackById(hydrated[0].id), 60);
+    },
+    [flashToast, playTrackById]
+  );
+
+  const handleDeleteSavedPlaylist = useCallback(
+    async (id: string) => {
+      await deleteSavedPlaylist(id);
+      await refreshLibraryFromDb();
+      flashToast('Playlist eliminata');
+    },
+    [refreshLibraryFromDb, flashToast]
+  );
+
+  const handleLoadAllStoredMp3s = useCallback(async () => {
+    const recs = await getAllStoredAudio();
+    if (recs.length === 0) return;
+    const rawTracks = recs
+      .sort((a, b) => (b.lastPlayedAt ?? b.savedAt) - (a.lastPlayedAt ?? a.savedAt))
+      .map((r) => r.track);
+    const hydrated = await hydrateTracksFromDb(rawTracks, blobUrlCacheRef.current);
+    if (hydrated.length > 0) {
+      setTracks(hydrated);
+      setCurrentTrackId(hydrated[0].id);
+      setSelectedTrackIds([hydrated[0].id]);
+      flashToast(`Caricati tutti i ${hydrated.length} MP3 salvati`);
+      setTimeout(() => void playTrackById(hydrated[0].id), 60);
+    }
+  }, [flashToast, playTrackById]);
+
+  const handleAddStoredMp3ToPlaylist = useCallback(
+    async (rec: StoredAudioRecord) => {
+      let blobUrl = blobUrlCacheRef.current.get(rec.id);
+      if (!blobUrl) {
+        blobUrl = URL.createObjectURL(rec.blob);
+        blobUrlCacheRef.current.set(rec.id, blobUrl);
+      }
+      const track: Track = { ...rec.track, url: blobUrl };
+      setTracks((prev) => {
+        if (prev.some((t) => t.id === track.id)) return prev;
+        return [...prev, track];
+      });
+      flashToast(`Aggiunto alla playlist: ${track.title}`);
+    },
+    [flashToast]
+  );
+
+  const handleDeleteStoredMp3 = useCallback(
+    async (id: string) => {
+      await deleteStoredAudioById(id);
+      const cached = blobUrlCacheRef.current.get(id);
+      if (cached) {
+        URL.revokeObjectURL(cached);
+        blobUrlCacheRef.current.delete(id);
+      }
+      setTracks((prev) => prev.filter((t) => t.id !== id));
+      await refreshLibraryFromDb();
+      flashToast('MP3 rimosso dalla memoria locale');
+    },
+    [refreshLibraryFromDb, flashToast]
+  );
+
+  // Import .M3U playlist — automatically relinks matching uploaded MP3s stored in IndexedDB!
+  const handleImportM3u = useCallback(
+    async (file: File) => {
+      const text = await file.text();
+      const lines = text.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+      const storedRecords = await getAllStoredAudio();
+      const byFileName = new Map<string, StoredAudioRecord>();
+      for (const rec of storedRecords) {
+        if (rec.track.fileName) {
+          byFileName.set(rec.track.fileName.toLowerCase(), rec);
+        }
+      }
+
+      const parsed: Track[] = [];
+      let pendingTitle = '';
+      let pendingDuration = 180;
+
+      for (const line of lines) {
+        if (line.startsWith('#EXTINF:')) {
+          const comma = line.indexOf(',');
+          const durPart = line.slice(8, comma > 0 ? comma : undefined);
+          pendingDuration = Math.max(10, parseInt(durPart, 10) || 180);
+          pendingTitle = comma > 0 ? line.slice(comma + 1).trim() : '';
+        } else if (!line.startsWith('#')) {
+          if (/^https?:\/\//i.test(line)) {
+            const meta = parseFilenameToTrackMeta(pendingTitle || line.split('/').pop() || 'Stream');
+            parsed.push({
+              id: `m3u-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+              artist: meta.artist,
+              title: meta.title,
+              album: file.name,
+              year: '2000',
+              genre: 'M3U Stream',
+              duration: pendingDuration,
+              bitrate: 128,
+              sampleRate: 44,
+              channels: 'STEREO',
+              sourceType: 'url',
+              url: line,
+              fileName: line,
+            });
+          } else {
+            // Try matching against real uploaded MP3 files saved in IndexedDB or built-in demo tracks
+            const baseName = line.split(/[\\/]/).pop()?.toLowerCase() ?? '';
+            const storedMatch = byFileName.get(baseName);
+            if (storedMatch) {
+              let blobUrl = blobUrlCacheRef.current.get(storedMatch.id);
+              if (!blobUrl) {
+                blobUrl = URL.createObjectURL(storedMatch.blob);
+                blobUrlCacheRef.current.set(storedMatch.id, blobUrl);
+              }
+              parsed.push({ ...storedMatch.track, url: blobUrl });
+            } else {
+              const demoMatch = INITIAL_DEMO_TRACKS.find(
+                (d) => d.fileName?.toLowerCase() === baseName
+              );
+              if (demoMatch) parsed.push({ ...demoMatch });
+            }
+          }
+          pendingTitle = '';
+          pendingDuration = 180;
+        }
+      }
+
+      if (parsed.length > 0) {
+        setTracks(parsed);
+        setCurrentTrackId(parsed[0].id);
+        setSelectedTrackIds([parsed[0].id]);
+        flashToast(`Caricati ${parsed.length} brani reali da ${file.name}`);
+      } else {
+        flashToast('Nessun brano trovato nel file .M3U (carica prima gli MP3 locali o usa URL http).');
+      }
+    },
+    [flashToast]
+  );
+
+  // Export M3U playlist — opens dedicated modal with real native <a download>, OS file picker & mobile share
+  const handleExportM3u = useCallback(() => {
+    if (tracks.length === 0) {
+      flashToast('La playlist è vuota: aggiungi prima almeno un brano.');
+      return;
+    }
+    const lines = ['#EXTM3U'];
+    tracks.forEach((t) => {
+      lines.push(`#EXTINF:${Math.round(t.duration)},${t.artist} - ${t.title}`);
+      lines.push(t.sourceType === 'url' && t.url ? t.url : t.fileName || `${t.artist} - ${t.title}.mp3`);
+    });
+    const content = lines.join('\r\n') + '\r\n';
+    setExportM3uContent(content);
+  }, [tracks, flashToast]);
+
+  // Re-stack / magnetically dock all windows neatly
+  const resetWindowStack = useCallback(() => {
+    const mainH = shaded.main ? 16 : 116;
+    const eqH = shaded.eq ? 16 : 116;
+    const plH = shaded.pl ? 16 : plHeight;
+    setPositions({
+      main: { x: 0, y: 0 },
+      eq: { x: 0, y: mainH },
+      pl: { x: 0, y: showEq ? mainH + eqH : mainH },
+      vis: isMobile
+        ? { x: 0, y: mainH + (showEq ? eqH : 0) + (showPl ? plH : 0) }
+        : { x: 282, y: 0 },
+    });
+    flashToast('Finestre Winamp riallineate');
+  }, [shaded.main, shaded.eq, shaded.pl, plHeight, showEq, showPl, isMobile, flashToast]);
+
+  // Restore Winamp completely to initial factory settings
+  const handleResetDefaults = useCallback(() => {
+    engineRef.current?.stop();
+    try {
+      localStorage.removeItem(STORAGE_KEY);
+    } catch {
+      // Ignore storage errors
+    }
+
+    const defaultScale =
+      typeof window !== 'undefined'
+        ? window.innerWidth < 640
+          ? 1.25
+          : window.innerWidth < 1200
+            ? 1.35
+            : 1.5
+        : 1.5;
+
+    setSkinId('winamp-classic-98');
+    setBackdropId('studio-slate');
+    setPlayerScale(defaultScale);
+    setVolume(0.78);
+    setBalance(0);
+    setShuffle(false);
+    setRepeat(true);
+    setVisualizerMode('spectrum');
+    setTickerOverride(null);
+
+    setEqEnabled(true);
+    setAutoEq(false);
+    setPreamp(initialScreenshotPreset.preamp);
+    setEqBands([...initialScreenshotPreset.bands]);
+    setActivePresetId(initialScreenshotPreset.id);
+    setCustomPresets([]);
+    engineRef.current?.setEqEnabled(true);
+    engineRef.current?.setAllEqBands(initialScreenshotPreset.preamp, initialScreenshotPreset.bands);
+    engineRef.current?.setVolume(0.78);
+    engineRef.current?.setBalance(0);
+
+    setShowEq(true);
+    setShowPl(true);
+    setShowVis(false);
+    setAlwaysOnTop(false);
+    setShaded({ main: false, eq: false, pl: false });
+    setPlHeight(154);
+    setPositions({
+      main: { x: 0, y: 0 },
+      eq: { x: 0, y: 116 },
+      pl: { x: 0, y: 232 },
+      vis: { x: 282, y: 0 },
+    });
+    setZOrder(['main', 'eq', 'pl', 'vis']);
+
+    setTracks(INITIAL_DEMO_TRACKS);
+    setCurrentTrackId(INITIAL_DEMO_TRACKS[0].id);
+    setSelectedTrackIds([INITIAL_DEMO_TRACKS[0].id]);
+    setCurrentTime(0);
+    setDuration(INITIAL_DEMO_TRACKS[0].duration);
+    setRecentTrackIds([]);
+
+    flashToast('Winamp ripristinato alle impostazioni iniziali');
+  }, [flashToast, initialScreenshotPreset]);
+
+  // Toggle windowshade while keeping docked windows flush
+  const handleToggleShade = useCallback((win: 'main' | 'eq' | 'pl') => {
+    setShaded((prev) => {
+      const nextVal = !prev[win];
+      const delta = nextVal ? -100 : 100;
+      if (win === 'main') {
+        setPositions((pos) => ({
+          ...pos,
+          eq:
+            pos.eq.x === pos.main.x && Math.abs(pos.eq.y - (pos.main.y + (prev.main ? 16 : 116))) <= 8
+              ? { ...pos.eq, y: pos.eq.y + delta }
+              : pos.eq,
+          pl:
+            pos.pl.x === pos.main.x && pos.pl.y > pos.main.y
+              ? { ...pos.pl, y: pos.pl.y + delta }
+              : pos.pl,
+        }));
+      } else if (win === 'eq') {
+        setPositions((pos) => ({
+          ...pos,
+          pl:
+            pos.pl.x === pos.eq.x && Math.abs(pos.pl.y - (pos.eq.y + (prev.eq ? 16 : 116))) <= 8
+              ? { ...pos.pl, y: pos.pl.y + delta }
+              : pos.pl,
+        }));
+      }
+      return { ...prev, [win]: nextVal };
+    });
+  }, []);
+
+  // Magnetic Window Dragging
+  const startWindowDrag = useCallback(
+    (winId: WindowId) => (e: React.PointerEvent) => {
+      if (e.button !== 0 && e.pointerType === 'mouse') return;
+      e.preventDefault();
+      setZOrder((prev) => [...prev.filter((id) => id !== winId), winId]);
+
+      const startX = e.clientX;
+      const startY = e.clientY;
+      const startPositions = { ...positions };
+      const getHeight = (id: WindowId) => {
+        if (id === 'main') return shaded.main ? 16 : 116;
+        if (id === 'eq') return shaded.eq ? 16 : 116;
+        if (id === 'pl') return shaded.pl ? 16 : plHeight;
+        return 176;
+      };
+
+      const onMove = (ev: PointerEvent) => {
+        const dx = (ev.clientX - startX) / effectiveScale;
+        const dy = (ev.clientY - startY) / effectiveScale;
+
+        if (winId === 'main') {
+          setPositions({
+            main: { x: Math.round(startPositions.main.x + dx), y: Math.round(startPositions.main.y + dy) },
+            eq: { x: Math.round(startPositions.eq.x + dx), y: Math.round(startPositions.eq.y + dy) },
+            pl: { x: Math.round(startPositions.pl.x + dx), y: Math.round(startPositions.pl.y + dy) },
+            vis: { x: Math.round(startPositions.vis.x + dx), y: Math.round(startPositions.vis.y + dy) },
+          });
+          return;
+        }
+
+        let nx = Math.round(startPositions[winId].x + dx);
+        let ny = Math.round(startPositions[winId].y + dy);
+
+        const snapDist = 14;
+        const others: WindowId[] = (['main', 'eq', 'pl', 'vis'] as WindowId[]).filter((id) => {
+          if (id === winId) return false;
+          if (id === 'eq' && !showEq) return false;
+          if (id === 'pl' && !showPl) return false;
+          if (id === 'vis' && !showVis) return false;
+          return true;
+        });
+
+        const myH = getHeight(winId);
+        for (const other of others) {
+          const ox = startPositions[other].x;
+          const oy = startPositions[other].y;
+          const oh = getHeight(other);
+
+          if (Math.abs(nx - ox) < snapDist) nx = ox;
+          if (Math.abs(nx - (ox + 275)) < snapDist) nx = ox + 275;
+          if (Math.abs(nx + 275 - ox) < snapDist) nx = ox - 275;
+
+          if (Math.abs(ny - (oy + oh)) < snapDist) ny = oy + oh;
+          if (Math.abs(ny + myH - oy) < snapDist) ny = oy - myH;
+          if (Math.abs(ny - oy) < snapDist) ny = oy;
+        }
+
+        setPositions((prev) => ({
+          ...prev,
+          [winId]: { x: nx, y: ny },
+        }));
+      };
+
+      const onUp = () => {
+        window.removeEventListener('pointermove', onMove);
+        window.removeEventListener('pointerup', onUp);
+      };
+
+      window.addEventListener('pointermove', onMove);
+      window.addEventListener('pointerup', onUp);
+    },
+    [positions, effectiveScale, shaded, plHeight, showEq, showPl, showVis]
+  );
+
+  // Authentic Winamp Keyboard Shortcuts
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      const tag = (e.target as HTMLElement)?.tagName;
+      if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+
+      const key = e.key.toLowerCase();
+      if (e.altKey && key === 'g') {
+        e.preventDefault();
+        setShowEq((v) => !v);
+        return;
+      }
+      if (e.altKey && key === 'e') {
+        e.preventDefault();
+        setShowPl((v) => !v);
+        return;
+      }
+      if (e.altKey && key === '3') {
+        e.preventDefault();
+        if (currentTrack) setTrackInfoTargetId(currentTrack.id);
+        return;
+      }
+      if ((e.ctrlKey || e.metaKey) && key === 'd') {
+        e.preventDefault();
+        setPlayerScale((s) => (s >= 1.9 ? 1.25 : 2));
+        return;
+      }
+
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+
+      if (key === 'z') {
+        playPrevTrack();
+      } else if (key === 'x') {
+        handlePlay();
+      } else if (key === 'c') {
+        handlePause();
+      } else if (key === 'v') {
+        handleStop();
+      } else if (key === 'b') {
+        playNextTrack(false);
+      } else if (key === 'l') {
+        fileInputRef.current?.click();
+      } else if (key === 's') {
+        setShuffle((v) => !v);
+      } else if (key === 'r') {
+        setRepeat((v) => !v);
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        setVolume((v) => {
+          const next = Math.min(1, Math.round((v + 0.05) * 100) / 100);
+          setTickerOverride(`VOLUME: ${Math.round(next * 100)}%`);
+          window.setTimeout(() => setTickerOverride(null), 700);
+          return next;
+        });
+      } else if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        setVolume((v) => {
+          const next = Math.max(0, Math.round((v - 0.05) * 100) / 100);
+          setTickerOverride(`VOLUME: ${Math.round(next * 100)}%`);
+          window.setTimeout(() => setTickerOverride(null), 700);
+          return next;
+        });
+      } else if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        handleSeek(currentTime + 5);
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        handleSeek(Math.max(0, currentTime - 5));
+      } else if (e.key === 'Delete' && selectedTrackIds.length > 0) {
+        setTracks((prev) => prev.filter((t) => !selectedTrackIds.includes(t.id)));
+        setSelectedTrackIds([]);
+      }
+    };
+
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [
+    currentTime,
+    currentTrack,
+    handlePause,
+    handlePlay,
+    handleSeek,
+    handleStop,
+    playNextTrack,
+    playPrevTrack,
+    selectedTrackIds,
+  ]);
+
+  const trackInfoTarget = useMemo(
+    () => tracks.find((t) => t.id === trackInfoTargetId) ?? null,
+    [tracks, trackInfoTargetId]
+  );
+
+  // Compute exact unscaled bounding dimensions of visible stack for clean centering & mobile scrolling
+  const stackUnscaledWidth = showVis && !isMobile ? 560 : 275;
+  const stackUnscaledHeight = useMemo(() => {
+    const mainH = shaded.main ? 16 : 116;
+    const eqH = showEq ? (shaded.eq ? 16 : 116) : 0;
+    const plH = showPl ? (shaded.pl ? 16 : plHeight) : 0;
+    const visExtra = showVis && isMobile ? 184 : 0;
+    return Math.max(380, mainH + eqH + plH + visExtra + 12);
+  }, [shaded.main, shaded.eq, shaded.pl, showEq, showPl, plHeight, showVis, isMobile]);
+
+  return (
+    <div className="min-h-[100dvh] h-[100dvh] flex flex-col bg-[#0b0f17] text-slate-100 overflow-hidden">
+      {/* Hidden Global Audio File Input */}
+      <input
+        ref={fileInputRef}
+        type="file"
+        multiple
+        accept="audio/*,.mp3,.wav,.ogg,.flac,.m4a,.aac"
+        className="hidden"
+        onChange={(e) => {
+          if (e.target.files) void handleAddAudioFiles(e.target.files);
+          e.target.value = '';
+        }}
+      />
+
+      {/* CLEAN 3-ZONE TOP NAVIGATION BAR WITH WINAMP ICON & RESPONSIVE MOBILE MENU */}
+      <header className="h-14 px-3.5 sm:px-5 md:px-6 flex items-center justify-between gap-4 md:gap-8 bg-[#0e131e] border-b border-slate-800/90 shrink-0 z-40 relative">
+        {/* Zone 1: Iconic Winamp Lightning Icon + Single-line Brand Wordmark */}
+        <a
+          href="#top"
+          onClick={(e) => {
+            e.preventDefault();
+            resetWindowStack();
+          }}
+          className="flex items-center gap-2.5 text-base font-bold tracking-tight text-white whitespace-nowrap shrink-0"
+        >
+          <WinampHeaderLogo />
+          <span>Winamp Online</span>
+        </a>
+
+        {/* Zone 2: Clean Desktop Navigation Links (zero horizontal scroll!) */}
+        <nav className="hidden md:flex items-center gap-6 lg:gap-7 text-sm font-medium text-slate-300">
+          <button
+            type="button"
+            onClick={() => setShowSavedPlaylistsModal(true)}
+            className="whitespace-nowrap shrink-0 hover:text-white transition-colors cursor-pointer"
+          >
+            Playlist Salvate
+          </button>
+          <button
+            type="button"
+            onClick={() => setShowVis((v) => !v)}
+            className={`whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
+              showVis ? 'text-blue-400' : 'hover:text-white'
+            }`}
+          >
+            Visualizzatore
+          </button>
+          <button
+            type="button"
+            onClick={resetWindowStack}
+            className="whitespace-nowrap shrink-0 hover:text-white transition-colors cursor-pointer"
+          >
+            Riallinea
+          </button>
+          <button
+            type="button"
+            onClick={handleResetDefaults}
+            className="whitespace-nowrap shrink-0 hover:text-white transition-colors cursor-pointer"
+          >
+            Reimposta
+          </button>
+          <button
+            type="button"
+            onClick={() => setShowSkinPanel((v) => !v)}
+            className={`whitespace-nowrap shrink-0 transition-colors cursor-pointer ${
+              showSkinPanel ? 'text-blue-400' : 'hover:text-white'
+            }`}
+          >
+            Temi &amp; Skin
+          </button>
+        </nav>
+
+        {/* Zone 3: Primary CTA (+ clean Mobile Menu button on < md) */}
+        <div className="flex items-center gap-2 shrink-0">
+          <button
+            type="button"
+            onClick={() => fileInputRef.current?.click()}
+            className="px-3 sm:px-4 py-2 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-500 rounded-lg transition-colors whitespace-nowrap shrink-0 flex items-center gap-1.5 cursor-pointer"
+          >
+            <Upload className="w-3.5 h-3.5" />
+            <span>Carica MP3</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setMobileMenuOpen((v) => !v)}
+            aria-label={mobileMenuOpen ? 'Chiudi menu' : 'Apri menu'}
+            className="md:hidden w-10 h-10 flex items-center justify-center rounded-lg bg-slate-800/80 border border-slate-700 text-slate-100 hover:bg-slate-700 transition-colors cursor-pointer"
+          >
+            {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+          </button>
+        </div>
+
+        {/* Clean Mobile Dropdown Menu (replaces cramped horizontal scrolling!) */}
+        {mobileMenuOpen && (
+          <>
+            <div
+              onClick={() => setMobileMenuOpen(false)}
+              className="fixed inset-0 top-14 bg-black/60 z-40 md:hidden"
+            />
+            <div className="absolute left-0 right-0 top-14 z-50 md:hidden bg-[#121826] border-b border-slate-700/90 shadow-2xl p-3 space-y-1">
+              {[
+                {
+                  label: 'Temi & Skin Storiche',
+                  active: showSkinPanel,
+                  onClick: () => {
+                    setShowSkinPanel((v) => !v);
+                    setMobileMenuOpen(false);
+                  },
+                },
+                {
+                  label: `Playlist Salvate & MP3 (${savedPlaylists.length})`,
+                  active: false,
+                  onClick: () => {
+                    setShowSavedPlaylistsModal(true);
+                    setMobileMenuOpen(false);
+                  },
+                },
+                {
+                  label: showEq ? 'Equalizzatore: Visibile' : 'Equalizzatore: Nascosto',
+                  active: showEq,
+                  onClick: () => {
+                    setShowEq((v) => !v);
+                    setMobileMenuOpen(false);
+                  },
+                },
+                {
+                  label: showPl ? 'Playlist: Visibile' : 'Playlist: Nascosta',
+                  active: showPl,
+                  onClick: () => {
+                    setShowPl((v) => !v);
+                    setMobileMenuOpen(false);
+                  },
+                },
+                {
+                  label: 'Visualizzatore AVS / Milkdrop',
+                  active: showVis,
+                  onClick: () => {
+                    setShowVis((v) => !v);
+                    setMobileMenuOpen(false);
+                  },
+                },
+                {
+                  label: 'Riallinea Finestre',
+                  active: false,
+                  onClick: () => {
+                    resetWindowStack();
+                    setMobileMenuOpen(false);
+                  },
+                },
+                {
+                  label: 'Info Winamp & Scorciatoie',
+                  active: false,
+                  onClick: () => {
+                    setShowAboutModal(true);
+                    setMobileMenuOpen(false);
+                  },
+                },
+                {
+                  label: 'Reimposta impostazioni iniziali',
+                  active: false,
+                  onClick: () => {
+                    handleResetDefaults();
+                    setMobileMenuOpen(false);
+                  },
+                },
+              ].map((item) => (
+                <button
+                  key={item.label}
+                  type="button"
+                  onClick={item.onClick}
+                  className={`w-full text-left px-3.5 py-2.5 rounded-lg text-sm font-medium transition-colors flex items-center justify-between cursor-pointer ${
+                    item.active
+                      ? 'bg-blue-600/20 text-blue-300'
+                      : 'text-slate-200 hover:bg-slate-800'
+                  }`}
+                >
+                  <span>{item.label}</span>
+                  {item.active && <span className="text-xs text-blue-400">Attivo</span>}
+                </button>
+              ))}
+            </div>
+          </>
+        )}
+      </header>
+
+      {/* WORKSPACE BODY: RETRO DESKTOP CANVAS + SKIN GALLERY SIDEBAR */}
+      <div className="flex-1 flex min-h-0 relative overflow-hidden">
+        {/* Interactive Retro Desktop Stage — strict vertical-only scroll on mobile */}
+        <main
+          className="flex-1 relative overflow-y-auto overflow-x-hidden flex flex-col items-center justify-start md:justify-center px-2 py-4 sm:p-6 md:p-10 w-full max-w-full"
+          style={{ background: backdrop.cssBackground }}
+          onDragOver={(e) => {
+            if (e.dataTransfer.types.includes('Files')) {
+              e.preventDefault();
+              setDesktopDragActive(true);
+            }
+          }}
+          onDragLeave={() => setDesktopDragActive(false)}
+          onDrop={(e) => {
+            setDesktopDragActive(false);
+            if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+              e.preventDefault();
+              void handleAddAudioFiles(e.dataTransfer.files);
+            }
+          }}
+        >
+          {/* Optional Subtle Desktop Studio Grid */}
+          {backdrop.gridOverlay && (
+            <div
+              aria-hidden="true"
+              className="pointer-events-none fixed inset-0 opacity-20"
+              style={{
+                backgroundImage:
+                  'linear-gradient(rgba(148, 163, 184, 0.14) 1px, transparent 1px), linear-gradient(90deg, rgba(148, 163, 184, 0.14) 1px, transparent 1px)',
+                backgroundSize: '36px 36px',
+              }}
+            />
+          )}
+
+          {/* File Drop Overlay */}
+          {desktopDragActive && (
+            <div className="fixed inset-4 z-50 rounded-2xl border-2 border-dashed border-blue-400 bg-slate-950/85 flex flex-col items-center justify-center text-center pointer-events-none">
+              <p className="text-lg font-semibold text-white">Rilascia i tuoi file MP3 / WAV / OGG</p>
+              <p className="text-xs text-slate-300 mt-1">
+                Verranno aggiunti e salvati nella tua libreria Winamp
+              </p>
+            </div>
+          )}
+
+          {/* Scaled Winamp Window Stack Container */}
+          <div
+            className="relative shrink-0 my-auto"
+            style={{
+              width: stackUnscaledWidth * effectiveScale,
+              height: stackUnscaledHeight * effectiveScale,
+            }}
+          >
+            <div
+              className="absolute top-0 left-0 origin-top-left"
+              style={{
+                transform: `scale(${effectiveScale})`,
+                width: 275,
+                height: stackUnscaledHeight,
+              }}
+            >
+              {/* MAIN PLAYER WINDOW */}
+              <div
+                style={{
+                  position: 'absolute',
+                  left: positions.main.x,
+                  top: positions.main.y,
+                  zIndex: zOrder.indexOf('main') + (alwaysOnTop ? 20 : 10),
+                }}
+              >
+                <MainWindow
+                  skin={skin}
+                  engine={engineRef.current}
+                  currentTrack={currentTrack}
+                  trackIndex={Math.max(0, currentTrackIndex)}
+                  playState={playState}
+                  currentTime={currentTime}
+                  duration={duration}
+                  volume={volume}
+                  balance={balance}
+                  shuffle={shuffle}
+                  repeat={repeat}
+                  showEq={showEq}
+                  showPl={showPl}
+                  showVis={showVis}
+                  alwaysOnTop={alwaysOnTop}
+                  doubleSize={playerScale >= 1.9}
+                  shaded={shaded.main}
+                  tickerOverride={tickerOverride}
+                  visualizerMode={visualizerMode}
+                  onStartDrag={startWindowDrag('main')}
+                  onPlay={handlePlay}
+                  onPause={handlePause}
+                  onStop={handleStop}
+                  onPrev={playPrevTrack}
+                  onNext={() => playNextTrack(false)}
+                  onEject={() => fileInputRef.current?.click()}
+                  onSeek={handleSeek}
+                  onVolumeChange={setVolume}
+                  onBalanceChange={setBalance}
+                  onToggleShuffle={() => setShuffle((v) => !v)}
+                  onToggleRepeat={() => setRepeat((v) => !v)}
+                  onToggleEq={() => setShowEq((v) => !v)}
+                  onTogglePl={() => setShowPl((v) => !v)}
+                  onToggleVis={() => setShowVis((v) => !v)}
+                  onToggleAlwaysOnTop={() => setAlwaysOnTop((v) => !v)}
+                  onToggleDoubleSize={() => setPlayerScale((s) => (s >= 1.9 ? 1.25 : 2))}
+                  onToggleShade={() => handleToggleShade('main')}
+                  onOpenOptions={() => setShowSkinPanel(true)}
+                  onOpenTrackInfo={() => {
+                    if (currentTrack) setTrackInfoTargetId(currentTrack.id);
+                  }}
+                  onOpenAbout={() => setShowAboutModal(true)}
+                  onResetDefaults={handleResetDefaults}
+                  onCycleVisualizerMode={() =>
+                    setVisualizerMode((m) =>
+                      m === 'spectrum' ? 'oscilloscope' : m === 'oscilloscope' ? 'off' : 'spectrum'
+                    )
+                  }
+                  onTickerMessage={setTickerOverride}
+                />
+              </div>
+
+              {/* EQUALIZER WINDOW */}
+              {showEq && (
+                <div
+                  style={{
+                    position: 'absolute',
+                    left: positions.eq.x,
+                    top: positions.eq.y,
+                    zIndex: zOrder.indexOf('eq') + 10,
+                  }}
+                >
+                  <EqualizerWindow
+                    skin={skin}
+                    eqEnabled={eqEnabled}
+                    autoEq={autoEq}
+                    preamp={preamp}
+                    bands={eqBands}
+                    presets={allPresets}
+                    activePresetId={activePresetId}
+                    shaded={shaded.eq}
+                    onStartDrag={startWindowDrag('eq')}
+                    onToggleEqEnabled={() => setEqEnabled((v) => !v)}
+                    onToggleAutoEq={() => setAutoEq((v) => !v)}
+                    onPreampChange={(db) => {
+                      setPreamp(db);
+                      setActivePresetId('custom');
+                    }}
+                    onBandChange={handleBandChange}
+                    onSelectPreset={(preset) => {
+                      setPreamp(preset.preamp);
+                      setEqBands([...preset.bands]);
+                      setActivePresetId(preset.id);
+                      engineRef.current?.setAllEqBands(preset.preamp, preset.bands);
+                      setTickerOverride(`EQ PRESET: ${preset.name.toUpperCase()}`);
+                      window.setTimeout(() => setTickerOverride(null), 1100);
+                    }}
+                    onSaveCustomPreset={(name) => {
+                      const newPreset: EqPreset = {
+                        id: `custom-${Date.now()}`,
+                        name,
+                        preamp,
+                        bands: [...eqBands],
+                        custom: true,
+                      };
+                      setCustomPresets((prev) => [...prev, newPreset]);
+                      setActivePresetId(newPreset.id);
+                      flashToast(`Preset EQ “${name}” salvato`);
+                    }}
+                    onResetFlat={() => {
+                      const zeros = new Array(10).fill(0);
+                      setPreamp(0);
+                      setEqBands(zeros);
+                      setActivePresetId('default');
+                      engineRef.current?.setAllEqBands(0, zeros);
+                    }}
+                    onToggleShade={() => handleToggleShade('eq')}
+                    onClose={() => setShowEq(false)}
+                    onTickerMessage={setTickerOverride}
+                  />
+                </div>
+              )}
+
+              {/* PLAYLIST WINDOW */}
+              {showPl && (
+                <div
+                  style={{
+                    position: 'absolute',
+                    left: positions.pl.x,
+                    top: positions.pl.y,
+                    zIndex: zOrder.indexOf('pl') + 10,
+                  }}
+                >
+                  <PlaylistWindow
+                    skin={skin}
+                    tracks={tracks}
+                    currentTrackId={currentTrackId}
+                    selectedTrackIds={selectedTrackIds}
+                    currentTime={currentTime}
+                    shaded={shaded.pl}
+                    height={plHeight}
+                    onStartDrag={startWindowDrag('pl')}
+                    onResizeHeight={setPlHeight}
+                    onSelectTrack={(id, multi) => {
+                      setSelectedTrackIds((prev) => {
+                        if (!multi) return [id];
+                        return prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id];
+                      });
+                    }}
+                    onPlayTrack={(id) => void playTrackById(id)}
+                    onReorderTracks={(from, to) => {
+                      setTracks((prev) => {
+                        const copy = [...prev];
+                        const [moved] = copy.splice(from, 1);
+                        copy.splice(to, 0, moved);
+                        return copy;
+                      });
+                    }}
+                    onDropFiles={(files) => void handleAddAudioFiles(files)}
+                    onAddFilesClick={() => fileInputRef.current?.click()}
+                    onAddUrlClick={() => setShowAddUrlModal(true)}
+                    onRestoreDemoClick={() => {
+                      setTracks(INITIAL_DEMO_TRACKS);
+                      setCurrentTrackId(INITIAL_DEMO_TRACKS[0].id);
+                      setSelectedTrackIds([INITIAL_DEMO_TRACKS[0].id]);
+                      flashToast('Playlist demo 1999 ripristinata');
+                    }}
+                    onRemoveSelected={() => {
+                      if (selectedTrackIds.length === 0) return;
+                      setTracks((prev) => prev.filter((t) => !selectedTrackIds.includes(t.id)));
+                      setSelectedTrackIds([]);
+                    }}
+                    onCropSelected={() => {
+                      if (selectedTrackIds.length === 0) return;
+                      setTracks((prev) => prev.filter((t) => selectedTrackIds.includes(t.id)));
+                    }}
+                    onClearPlaylist={() => {
+                      handleStop();
+                      setTracks([]);
+                      setCurrentTrackId(null);
+                      setSelectedTrackIds([]);
+                    }}
+                    onSelectAll={() => setSelectedTrackIds(tracks.map((t) => t.id))}
+                    onSelectNone={() => setSelectedTrackIds([])}
+                    onInvertSelection={() =>
+                      setSelectedTrackIds((prev) =>
+                        tracks.filter((t) => !prev.includes(t.id)).map((t) => t.id)
+                      )
+                    }
+                    onSortByTitle={() =>
+                      setTracks((prev) => [...prev].sort((a, b) => a.title.localeCompare(b.title)))
+                    }
+                    onSortByDuration={() =>
+                      setTracks((prev) => [...prev].sort((a, b) => a.duration - b.duration))
+                    }
+                    onReverseList={() => setTracks((prev) => [...prev].reverse())}
+                    onRandomizeList={() =>
+                      setTracks((prev) => {
+                        const copy = [...prev];
+                        for (let i = copy.length - 1; i > 0; i--) {
+                          const j = Math.floor(Math.random() * (i + 1));
+                          [copy[i], copy[j]] = [copy[j], copy[i]];
+                        }
+                        return copy;
+                      })
+                    }
+                    onOpenTrackInfo={() => {
+                      const targetId = selectedTrackIds[0] || currentTrackId;
+                      if (targetId) setTrackInfoTargetId(targetId);
+                    }}
+                    onImportM3u={(file) => void handleImportM3u(file)}
+                    onExportM3u={handleExportM3u}
+                    onOpenSavedPlaylists={() => setShowSavedPlaylistsModal(true)}
+                    onPrev={playPrevTrack}
+                    onPlay={handlePlay}
+                    onPause={handlePause}
+                    onStop={handleStop}
+                    onNext={() => playNextTrack(false)}
+                    onToggleShade={() => handleToggleShade('pl')}
+                    onClose={() => setShowPl(false)}
+                  />
+                </div>
+              )}
+
+              {/* AVS / MILKDROP VISUALIZER WINDOW */}
+              {showVis && (
+                <div
+                  style={{
+                    position: 'absolute',
+                    left: positions.vis.x,
+                    top: positions.vis.y,
+                    zIndex: zOrder.indexOf('vis') + 10,
+                  }}
+                >
+                  <VisualizerWindow
+                    skin={skin}
+                    engine={engineRef.current}
+                    playState={playState}
+                    onStartDrag={startWindowDrag('vis')}
+                    onClose={() => setShowVis(false)}
+                  />
+                </div>
+              )}
+            </div>
+          </div>
+
+          {/* Subtle Desktop Hint Bar */}
+          <div className="hidden md:flex pointer-events-none absolute bottom-4 left-5 right-5 items-center justify-between text-xs text-slate-300/75">
+            <span>Trascina file MP3/WAV qui · Salvati automaticamente nel browser</span>
+            <span>
+              Skin attiva: {skin.name} · {skin.year}
+            </span>
+          </div>
+
+          {/* Toast Feedback Notification */}
+          {toastMessage && (
+            <div className="fixed bottom-5 left-1/2 -translate-x-1/2 z-[110] px-4 py-2 rounded-lg bg-slate-900/95 border border-slate-700 text-xs font-medium text-slate-100 shadow-xl max-w-[90vw] text-center">
+              {toastMessage}
+            </div>
+          )}
+        </main>
+
+        {/* HISTORICAL SKINS & THEMES PANEL (Desktop side rail / Mobile overlay drawer) */}
+        {showSkinPanel && (
+          <>
+            <div
+              onClick={() => setShowSkinPanel(false)}
+              className="fixed inset-0 top-14 bg-black/55 z-30 lg:hidden"
+            />
+            <div className="fixed inset-y-14 right-0 z-40 w-[340px] max-w-[92vw] lg:static lg:inset-auto lg:w-[360px] shrink-0 shadow-2xl lg:shadow-none">
+              <SkinGalleryPanel
+                activeSkinId={skinId}
+                activeBackdropId={backdropId}
+                playerScale={playerScale}
+                onSelectSkin={(id) => {
+                  setSkinId(id);
+                  const chosen = WINAMP_SKINS.find((s) => s.id === id);
+                  if (chosen) flashToast(`Skin applicata: ${chosen.name}`);
+                }}
+                onSelectBackdrop={setBackdropId}
+                onChangeScale={setPlayerScale}
+                onClose={() => setShowSkinPanel(false)}
+              />
+            </div>
+          </>
+        )}
+      </div>
+
+      {/* MODALS */}
+      {trackInfoTarget && (
+        <TrackInfoModal
+          track={trackInfoTarget}
+          onSave={(updated) => {
+            setTracks((prev) => prev.map((t) => (t.id === updated.id ? updated : t)));
+            void updateStoredAudioMeta(updated).then(() => refreshLibraryFromDb());
+            flashToast('Tag ID3 aggiornati');
+          }}
+          onClose={() => setTrackInfoTargetId(null)}
+        />
+      )}
+
+      {showAddUrlModal && (
+        <AddUrlModal
+          onAdd={(url, title) => {
+            const newTrack: Track = {
+              id: `url-${Date.now()}`,
+              artist: 'Web Stream',
+              title,
+              album: 'URL Online',
+              year: String(new Date().getFullYear()),
+              genre: 'Stream',
+              duration: 180,
+              bitrate: 128,
+              sampleRate: 44,
+              channels: 'STEREO',
+              sourceType: 'url',
+              url,
+              fileName: url,
+            };
+            setTracks((prev) => [...prev, newTrack]);
+            void playTrackById(newTrack.id);
+          }}
+          onClose={() => setShowAddUrlModal(false)}
+        />
+      )}
+
+      {showSavedPlaylistsModal && (
+        <SavedPlaylistsModal
+          savedPlaylists={savedPlaylists}
+          storedAudioFiles={storedAudioFiles}
+          currentTracksCount={tracks.length}
+          onSaveCurrentPlaylist={(name) => void handleSaveNamedPlaylist(name)}
+          onLoadSavedPlaylist={(pl) => void handleLoadSavedPlaylist(pl)}
+          onDeleteSavedPlaylist={(id) => void handleDeleteSavedPlaylist(id)}
+          onLoadAllStoredMp3s={() => void handleLoadAllStoredMp3s()}
+          onAddStoredMp3ToPlaylist={(rec) => void handleAddStoredMp3ToPlaylist(rec)}
+          onDeleteStoredMp3={(id) => void handleDeleteStoredMp3(id)}
+          onUploadNewFiles={() => fileInputRef.current?.click()}
+          onClose={() => setShowSavedPlaylistsModal(false)}
+        />
+      )}
+
+      {exportM3uContent !== null && (
+        <ExportM3uModal
+          m3uContent={exportM3uContent}
+          onClose={() => setExportM3uContent(null)}
+        />
+      )}
+
+      {showAboutModal && <AboutModal onClose={() => setShowAboutModal(false)} />}
+    </div>
+  );
+}

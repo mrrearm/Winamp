@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.WinampOnline" parent="Theme.AppCompat.NoActionBar">
+        <item name="android:windowBackground">@color/winamp_bg</item>
+        <item name="android:statusBarColor">@color/winamp_status_bar</item>
+        <item name="android:navigationBarColor">@color/winamp_nav_bar</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowFullscreen">false</item>
+        <item name="android:windowDrawsSystemBarBackgrounds">true</item>
+        <item name="android:fitsSystemWindows">true</item>
+    </style>
+</resources>

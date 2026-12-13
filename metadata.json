@@ -1,0 +1,6 @@
+{
+  "name": "Winamp Online — Classic Player & Skin Archive",
+  "description": "Riproduzione fedele online di Winamp con Equalizzatore a 10 bande, Playlist interattiva, Visualizzatore audio in tempo reale e galleria delle skin storiche più famose.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
