@@ -424,6 +424,10 @@
     inset: calc(var(--spacing) * 4);
   }
 
+  .inset-x-0 {
+    inset-inline: 0;
+  }
+
   .inset-y-14 {
     inset-block: calc(var(--spacing) * 14);
   }
@@ -490,6 +494,14 @@
 
   .left-5 {
     left: calc(var(--spacing) * 5);
+  }
+
+  .z-0 {
+    z-index: 0;
+  }
+
+  .z-10 {
+    z-index: 10;
   }
 
   .z-20 {
@@ -764,6 +776,10 @@
 
   .h-\[100dvh\] {
     height: 100dvh;
+  }
+
+  .h-\[142px\] {
+    height: 142px;
   }
 
   .h-full {
@@ -1334,6 +1350,16 @@
     }
   }
 
+  .bg-black\/90 {
+    background-color: #000000e6;
+  }
+
+  @supports (color: color-mix(in lab, red, red)) {
+    .bg-black\/90 {
+      background-color: color-mix(in oklab, var(--color-black) 90%, transparent);
+    }
+  }
+
   .bg-blue-600 {
     background-color: var(--color-blue-600);
   }
@@ -1493,6 +1519,14 @@
   .to-slate-950 {
     --tw-gradient-to: var(--color-slate-950);
     --tw-gradient-stops: var(--tw-gradient-via-stops, var(--tw-gradient-position), var(--tw-gradient-from) var(--tw-gradient-from-position), var(--tw-gradient-to) var(--tw-gradient-to-position));
+  }
+
+  .object-cover {
+    object-fit: cover;
+  }
+
+  .object-top {
+    object-position: top;
   }
 
   .p-1 {

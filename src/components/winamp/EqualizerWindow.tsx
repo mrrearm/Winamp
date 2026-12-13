@@ -266,9 +266,28 @@ export const EqualizerWindow: React.FC<EqualizerWindowProps> = ({
         </div>
       </div>
 
+      {/* Optional authentic skin artwork texture on EQ chassis */}
+      {!shaded && skin.artBgImage && (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 bottom-0 z-0 overflow-hidden"
+          style={{
+            top: 15,
+            backgroundImage: `url(${skin.artBgImage})`,
+            backgroundSize: '275px 348px',
+            backgroundPosition: '0 -131px',
+            backgroundRepeat: 'no-repeat',
+            opacity: skin.artBgOpacity ?? 0.25,
+            imageRendering: 'pixelated',
+            borderBottomLeftRadius: isRounded ? 7 : 0,
+            borderBottomRightRadius: isRounded ? 7 : 0,
+          }}
+        />
+      )}
+
       {/* EQUALIZER BODY */}
       {!shaded && (
-        <div className="flex flex-col justify-between" style={{ height: 100 }}>
+        <div className="relative z-10 flex flex-col justify-between" style={{ height: 100 }}>
           {/* Top Row: ON, AUTO, EQ Curve Graph, PRESETS */}
           <div className="flex items-center justify-between px-2 pt-[4px] gap-1 relative">
             <div className="flex items-center gap-[3px]">

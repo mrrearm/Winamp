@@ -324,10 +324,10 @@ export const MainWindow: React.FC<MainWindowProps> = ({
           </div>
         ) : (
           <span
-            className="font-winamp-pixel text-[9px] tracking-[0.14em] font-bold shrink-0 leading-none"
+            className="font-winamp-pixel text-[9px] tracking-[0.12em] font-bold shrink-0 leading-none"
             style={{ color: skin.titlebarText, textShadow: '0 1px 1px rgba(0,0,0,0.75)' }}
           >
-            WINAMP
+            {skin.titlebarLabel ?? 'WINAMP'}
           </span>
         )}
 
@@ -434,9 +434,28 @@ export const MainWindow: React.FC<MainWindowProps> = ({
         )}
       </div>
 
+      {/* Optional authentic skin artwork texture on chassis */}
+      {!shaded && skin.artBgImage && (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 bottom-0 z-0 overflow-hidden"
+          style={{
+            top: 15,
+            backgroundImage: `url(${skin.artBgImage})`,
+            backgroundSize: '275px 348px',
+            backgroundPosition: '0 -15px',
+            backgroundRepeat: 'no-repeat',
+            opacity: skin.artBgOpacity ?? 0.25,
+            imageRendering: 'pixelated',
+            borderBottomLeftRadius: isRounded ? 7 : 0,
+            borderBottomRightRadius: isRounded ? 7 : 0,
+          }}
+        />
+      )}
+
       {/* MAIN BODY (hidden in windowshade mode) */}
       {!shaded && (
-        <div className="relative px-[6px] pt-[4px] pb-[4px] flex flex-col justify-between" style={{ height: 100 }}>
+        <div className="relative z-10 px-[6px] pt-[4px] pb-[4px] flex flex-col justify-between" style={{ height: 100 }}>
           {/* TOP LCD + VOLUME/BALANCE/EQ/PL CLUSTER */}
           <div
             className="relative flex overflow-hidden"

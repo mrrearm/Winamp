@@ -16,9 +16,10 @@ interface SkinGalleryPanelProps {
 const CATEGORIES: { id: SkinCategory; label: string }[] = [
   { id: 'all', label: 'Tutte' },
   { id: 'official', label: 'Ufficiali' },
+  { id: 'cult', label: 'Cult & Pop' },
   { id: 'hifi', label: 'Hi-Fi' },
-  { id: 'retro-os', label: 'OS Retro' },
   { id: 'scifi', label: 'Sci-Fi' },
+  { id: 'retro-os', label: 'OS Retro' },
 ];
 
 const SCALE_OPTIONS = [1, 1.25, 1.5, 1.75, 2];
@@ -26,6 +27,27 @@ const SCALE_OPTIONS = [1, 1.25, 1.5, 1.75, 2];
 /** Live miniature Winamp renderer so every skin shows its real chrome, LCD, spectrum & playlist */
 const MiniSkinPreview: React.FC<{ skin: SkinDefinition }> = ({ skin }) => {
   const isRounded = skin.chromeStyle === 'modern-rounded';
+
+  if (skin.previewImage) {
+    return (
+      <div
+        className="w-full overflow-hidden bg-black/90 transition-transform duration-150"
+        style={{
+          border: `1px solid ${skin.chassisBorderOuter}`,
+          borderRadius: isRounded ? 7 : 3,
+        }}
+      >
+        <img
+          src={skin.previewImage}
+          alt={skin.name}
+          loading="lazy"
+          className="w-full h-[142px] object-cover object-top block"
+          style={{ imageRendering: 'pixelated' }}
+        />
+      </div>
+    );
+  }
+
   return (
     <div
       className="w-full p-1.5 transition-transform duration-150"
@@ -148,7 +170,7 @@ export const SkinGalleryPanel: React.FC<SkinGalleryPanelProps> = ({
       <div className="px-5 pt-4 pb-4 border-b border-slate-800/80">
         <div className="flex items-center justify-between gap-2">
           <h2 className="text-base font-semibold tracking-tight text-white">
-            Temi &amp; Skin Storiche
+            Temi &amp; Skin Storiche ({WINAMP_SKINS.length})
           </h2>
           {onClose && (
             <button
@@ -166,7 +188,7 @@ export const SkinGalleryPanel: React.FC<SkinGalleryPanelProps> = ({
         </p>
 
         {/* Functional Category Filter Tabs */}
-        <div className="flex items-center gap-1 mt-3.5 p-1 bg-slate-900/90 rounded-lg border border-slate-800 overflow-x-auto">
+        <div className="flex flex-wrap items-center gap-1 mt-3.5 p-1 bg-slate-900/90 rounded-lg border border-slate-800">
           {CATEGORIES.map((cat) => (
             <button
               key={cat.id}

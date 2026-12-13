@@ -32,7 +32,7 @@ export interface EqPreset {
   custom?: boolean;
 }
 
-export type SkinCategory = 'all' | 'official' | 'hifi' | 'retro-os' | 'scifi';
+export type SkinCategory = 'all' | 'official' | 'hifi' | 'retro-os' | 'scifi' | 'cult';
 
 export interface SkinDefinition {
   id: string;
@@ -108,6 +108,14 @@ export interface SkinDefinition {
   boltSecondary: string;
   /** Preview swatch metadata */
   accentHex: string;
+  /** Optional custom titlebar wordmark (defaults to WINAMP) */
+  titlebarLabel?: string;
+  /** Optional authentic skin preview image path (275x348 pixel sheet) */
+  previewImage?: string;
+  /** Optional chassis artwork overlay image path */
+  artBgImage?: string;
+  /** Opacity for subtle chassis artwork texture behind live controls */
+  artBgOpacity?: number;
 }
 
 export interface DesktopBackdrop {

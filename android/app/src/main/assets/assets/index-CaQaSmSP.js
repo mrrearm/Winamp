@@ -14195,6 +14195,1094 @@ var WINAMP_SKINS = [
 		boltPrimary: "#d97706",
 		boltSecondary: "#fef08a",
 		accentHex: "#d97706"
+	},
+	{
+		id: "staraudio-indiglo",
+		name: "StarAudio Indiglo",
+		year: "1999",
+		author: "StarAudio AXP-3900",
+		category: "hifi",
+		eraNote: "Chassis grigio titanio con leggendario display retroilluminato Indiglo verde-acqua e icone blu elettrico.",
+		chromeStyle: "brushed-hifi",
+		titlebarLabel: "STARAUDIO AXP-3900",
+		previewImage: "/skins/staraudio-indiglo.png",
+		artBgImage: "/skins/staraudio-indiglo.png",
+		artBgOpacity: .24,
+		chassisBg: "linear-gradient(180deg, #6b6d72 0%, #484a4f 48%, #26282b 100%)",
+		chassisSecondaryBg: "linear-gradient(180deg, #5c5e63 0%, #34363a 100%)",
+		chassisBorderOuter: "#141518",
+		chassisBorderInner: "rgba(210, 215, 224, 0.35)",
+		chassisShadow: "0 14px 36px rgba(0,0,0,0.72)",
+		titlebarBg: "linear-gradient(180deg, #626469 0%, #3e4044 100%)",
+		titlebarInactiveBg: "#3a3c40",
+		titlebarText: "#e2e8f0",
+		titlebarLinesColor: "#9ca3af",
+		titlebarBtnBg: "linear-gradient(180deg, #74777d 0%, #404247 100%)",
+		titlebarBtnText: "#3b82f6",
+		lcdBg: "linear-gradient(180deg, #00d2b4 0%, #00b89e 100%)",
+		lcdBorder: "#0a1414",
+		lcdDigitColor: "#022621",
+		lcdDigitGlow: "rgba(0, 60, 50, 0.2)",
+		lcdTextColor: "#032924",
+		lcdDimColor: "#056b5c",
+		lcdBadgeActiveBg: "#043830",
+		lcdBadgeActiveText: "#00f5d4",
+		specLow: "#044a3f",
+		specMid: "#03352d",
+		specHigh: "#011c18",
+		specPeak: "#00120f",
+		oscColor: "#022923",
+		sliderTrackBg: "#16181c",
+		sliderFillBg: "linear-gradient(90deg, #0284c7 0%, #38bdf8 100%)",
+		sliderThumbBg: "linear-gradient(180deg, #b8bec7 0%, #6b7280 100%)",
+		sliderThumbBorder: "#111317",
+		btnBg: "linear-gradient(180deg, #676a70 0%, #43464b 55%, #2b2d31 100%)",
+		btnHoverBg: "linear-gradient(180deg, #7a7e86 0%, #52555c 100%)",
+		btnActiveBg: "linear-gradient(180deg, #1d4ed8 0%, #1e3a8a 100%)",
+		btnBorder: "#151619",
+		btnText: "#3898ff",
+		btnActiveText: "#e0f2fe",
+		ledOnColor: "#3898ff",
+		ledOnGlow: "rgba(56, 152, 255, 0.9)",
+		ledOffColor: "#1e293b",
+		eqBg: "linear-gradient(180deg, #5d5f64 0%, #3a3c40 55%, #242629 100%)",
+		eqGraphBg: "#00bfa5",
+		eqGraphGrid: "rgba(2, 42, 36, 0.28)",
+		eqCurveColor: "#02241f",
+		eqLabelBarBg: "#1f2125",
+		eqLabelText: "#3898ff",
+		eqRulerText: "#d1d5db",
+		plBg: "#00bfa5",
+		plText: "#044239",
+		plCurrentText: "#011c18",
+		plSelectedBg: "#009681",
+		plSelectedText: "#011c18",
+		plFooterBg: "linear-gradient(180deg, #525459 0%, #2a2c30 100%)",
+		plScrollTrack: "#009985",
+		plScrollThumb: "linear-gradient(180deg, #9ca3af 0%, #4b5563 100%)",
+		boltPrimary: "#00d2b4",
+		boltSecondary: "#3898ff",
+		accentHex: "#00bfa5"
+	},
+	{
+		id: "x-files-amp",
+		name: "The X-Files Amp",
+		year: "1999",
+		author: "The Truth Is Out There",
+		category: "cult",
+		eraNote: "Cult anni ’90 dedicata a Mulder e Scully: nero profondo, blu elettrico paranormale e logo X cremisi.",
+		chromeStyle: "classic-sharp",
+		titlebarLabel: "THE X-FILES AMP",
+		previewImage: "/skins/x-files-amp.png",
+		artBgImage: "/skins/x-files-amp.png",
+		artBgOpacity: .36,
+		chassisBg: "linear-gradient(180deg, #0b0c10 0%, #030305 100%)",
+		chassisSecondaryBg: "linear-gradient(180deg, #101218 0%, #040407 100%)",
+		chassisBorderOuter: "#1c2436",
+		chassisBorderInner: "rgba(59, 130, 246, 0.28)",
+		chassisShadow: "0 16px 40px rgba(0, 0, 0, 0.88)",
+		titlebarBg: "linear-gradient(90deg, #060608 0%, #141824 50%, #060608 100%)",
+		titlebarInactiveBg: "#090a0d",
+		titlebarText: "#e11d2e",
+		titlebarLinesColor: "#3b82f6",
+		titlebarBtnBg: "linear-gradient(180deg, #374151 0%, #111827 100%)",
+		titlebarBtnText: "#e2e8f0",
+		lcdBg: "#020308",
+		lcdBorder: "#1d3b8b",
+		lcdDigitColor: "#2563eb",
+		lcdDigitGlow: "rgba(37, 99, 235, 0.85)",
+		lcdTextColor: "#3b82f6",
+		lcdDimColor: "#172554",
+		lcdBadgeActiveBg: "#991b1b",
+		lcdBadgeActiveText: "#ffffff",
+		specLow: "#1d4ed8",
+		specMid: "#2563eb",
+		specHigh: "#60a5fa",
+		specPeak: "#ef4444",
+		oscColor: "#3b82f6",
+		sliderTrackBg: "#060a18",
+		sliderFillBg: "linear-gradient(90deg, #1e3a8a 0%, #2563eb 100%)",
+		sliderThumbBg: "radial-gradient(circle at 35% 35%, #ffffff 0%, #60a5fa 45%, #1e3a8a 100%)",
+		sliderThumbBorder: "#020617",
+		btnBg: "linear-gradient(180deg, #181c26 0%, #0a0c12 100%)",
+		btnHoverBg: "linear-gradient(180deg, #1e3a8a 0%, #172554 100%)",
+		btnActiveBg: "linear-gradient(180deg, #b91c1c 0%, #7f1d1d 100%)",
+		btnBorder: "#1e293b",
+		btnText: "#94a3b8",
+		btnActiveText: "#ffffff",
+		ledOnColor: "#ef4444",
+		ledOnGlow: "rgba(239, 68, 68, 0.95)",
+		ledOffColor: "#291518",
+		eqBg: "linear-gradient(180deg, #090a0e 0%, #020306 100%)",
+		eqGraphBg: "#03050c",
+		eqGraphGrid: "rgba(59, 130, 246, 0.25)",
+		eqCurveColor: "#3b82f6",
+		eqLabelBarBg: "#06080f",
+		eqLabelText: "#60a5fa",
+		eqRulerText: "#cbd5e1",
+		plBg: "#020306",
+		plText: "#2563eb",
+		plCurrentText: "#ef4444",
+		plSelectedBg: "#1d4ed8",
+		plSelectedText: "#ffffff",
+		plFooterBg: "linear-gradient(180deg, #0d1018 0%, #040508 100%)",
+		plScrollTrack: "#04060d",
+		plScrollThumb: "radial-gradient(circle at 35% 35%, #f8fafc 0%, #64748b 100%)",
+		boltPrimary: "#dc2626",
+		boltSecondary: "#3b82f6",
+		accentHex: "#2563eb"
+	},
+	{
+		id: "ufo-white-aqua",
+		name: "UFO White Aqua",
+		year: "2000",
+		author: "ユーフォー Minimal JP",
+		category: "scifi",
+		eraNote: "Design giapponese Y2K bianco puro e turchese brillante con icone aliene e coni equalizzatore UFO.",
+		chromeStyle: "modern-rounded",
+		titlebarLabel: "UFO AQUA",
+		previewImage: "/skins/ufo-white-aqua.png",
+		artBgImage: "/skins/ufo-white-aqua.png",
+		artBgOpacity: .26,
+		chassisBg: "linear-gradient(180deg, #00b8c4 0%, #00a8b5 100%)",
+		chassisSecondaryBg: "#ffffff",
+		chassisBorderOuter: "#008c99",
+		chassisBorderInner: "rgba(255, 255, 255, 0.9)",
+		chassisShadow: "0 14px 34px rgba(0, 140, 155, 0.35)",
+		titlebarBg: "#ffffff",
+		titlebarInactiveBg: "#e6f9fb",
+		titlebarText: "#00b4c4",
+		titlebarLinesColor: "#00c4d4",
+		titlebarBtnBg: "#00b8c4",
+		titlebarBtnText: "#ffffff",
+		lcdBg: "#ffffff",
+		lcdBorder: "#00b4c4",
+		lcdDigitColor: "#00b0c0",
+		lcdDigitGlow: "rgba(0, 176, 192, 0.28)",
+		lcdTextColor: "#009fae",
+		lcdDimColor: "#99e6ee",
+		lcdBadgeActiveBg: "#00b8c4",
+		lcdBadgeActiveText: "#ffffff",
+		specLow: "#00a8b8",
+		specMid: "#00c4d4",
+		specHigh: "#4ce4f0",
+		specPeak: "#007a87",
+		oscColor: "#00b0c0",
+		sliderTrackBg: "#0095a3",
+		sliderFillBg: "#ffffff",
+		sliderThumbBg: "#ffffff",
+		sliderThumbBorder: "#007a87",
+		btnBg: "#ffffff",
+		btnHoverBg: "#e0fafc",
+		btnActiveBg: "#007c8a",
+		btnBorder: "#0099a8",
+		btnText: "#00a6b5",
+		btnActiveText: "#ffffff",
+		ledOnColor: "#ffffff",
+		ledOnGlow: "rgba(255, 255, 255, 0.95)",
+		ledOffColor: "#008694",
+		eqBg: "linear-gradient(180deg, #00b8c4 0%, #00a6b3 100%)",
+		eqGraphBg: "#00a4b2",
+		eqGraphGrid: "rgba(255, 255, 255, 0.3)",
+		eqCurveColor: "#ffffff",
+		eqLabelBarBg: "#0099a6",
+		eqLabelText: "#ffffff",
+		eqRulerText: "#ffffff",
+		plBg: "#00b4c2",
+		plText: "#e0fcff",
+		plCurrentText: "#ffffff",
+		plSelectedBg: "#3cd2de",
+		plSelectedText: "#ffffff",
+		plFooterBg: "#ffffff",
+		plScrollTrack: "#0099a8",
+		plScrollThumb: "#ffffff",
+		boltPrimary: "#00b8c4",
+		boltSecondary: "#ffffff",
+		accentHex: "#00b8c4"
+	},
+	{
+		id: "gir-amp",
+		name: "GIR Amp (Doom List)",
+		year: "2002",
+		author: "Invader Zim Fan Skin",
+		category: "cult",
+		eraNote: "Verde fosforo radioattivo su nero assoluto con griglie laser, dettagli blu elettrico e lo spirito di GIR!",
+		chromeStyle: "classic-sharp",
+		titlebarLabel: "GIR AMP",
+		previewImage: "/skins/gir-amp.png",
+		artBgImage: "/skins/gir-amp.png",
+		artBgOpacity: .34,
+		chassisBg: "linear-gradient(180deg, #061206 0%, #000000 100%)",
+		chassisSecondaryBg: "#040c04",
+		chassisBorderOuter: "#00ff00",
+		chassisBorderInner: "rgba(0, 255, 0, 0.45)",
+		chassisShadow: "0 14px 38px rgba(0, 255, 0, 0.22)",
+		titlebarBg: "linear-gradient(90deg, #001800 0%, #003800 50%, #001800 100%)",
+		titlebarInactiveBg: "#030d03",
+		titlebarText: "#00ff00",
+		titlebarLinesColor: "#00cc00",
+		titlebarBtnBg: "#003800",
+		titlebarBtnText: "#00ff00",
+		lcdBg: "#000800",
+		lcdBorder: "#00ff00",
+		lcdDigitColor: "#00ff00",
+		lcdDigitGlow: "rgba(0, 255, 0, 0.8)",
+		lcdTextColor: "#00ff22",
+		lcdDimColor: "#0a4a0a",
+		lcdBadgeActiveBg: "#0044ff",
+		lcdBadgeActiveText: "#ffffff",
+		specLow: "#00b800",
+		specMid: "#00ff00",
+		specHigh: "#99ff99",
+		specPeak: "#ffffff",
+		oscColor: "#00ff00",
+		sliderTrackBg: "#041404",
+		sliderFillBg: "linear-gradient(90deg, #008800 0%, #00ff00 100%)",
+		sliderThumbBg: "linear-gradient(180deg, #00ff00 0%, #007700 100%)",
+		sliderThumbBorder: "#003300",
+		btnBg: "linear-gradient(180deg, #004200 0%, #001c00 100%)",
+		btnHoverBg: "linear-gradient(180deg, #006600 0%, #003300 100%)",
+		btnActiveBg: "linear-gradient(180deg, #0044ff 0%, #0022aa 100%)",
+		btnBorder: "#00aa00",
+		btnText: "#00ff00",
+		btnActiveText: "#ffffff",
+		ledOnColor: "#00ff00",
+		ledOnGlow: "rgba(0, 255, 0, 0.95)",
+		ledOffColor: "#083008",
+		eqBg: "#020802",
+		eqGraphBg: "#000500",
+		eqGraphGrid: "rgba(0, 255, 0, 0.25)",
+		eqCurveColor: "#00ff00",
+		eqLabelBarBg: "#001a00",
+		eqLabelText: "#00ff00",
+		eqRulerText: "#00dd00",
+		plBg: "#000000",
+		plText: "#00ee00",
+		plCurrentText: "#3b82f6",
+		plSelectedBg: "#0a144a",
+		plSelectedText: "#00ff00",
+		plFooterBg: "#030c03",
+		plScrollTrack: "#020c02",
+		plScrollThumb: "#00cc00",
+		boltPrimary: "#00ff00",
+		boltSecondary: "#3b82f6",
+		accentHex: "#00ff00"
+	},
+	{
+		id: "ufo-dark-cyan",
+		name: "UFO Dark Cyan",
+		year: "2000",
+		author: "ユーフォー Night Edition",
+		category: "scifi",
+		eraNote: "Variante notturna della skin UFO: scocca nera e ciano neon ad altissimo contrasto.",
+		chromeStyle: "modern-rounded",
+		titlebarLabel: "UFO NIGHT",
+		previewImage: "/skins/ufo-dark-cyan.png",
+		artBgImage: "/skins/ufo-dark-cyan.png",
+		artBgOpacity: .26,
+		chassisBg: "#020406",
+		chassisSecondaryBg: "#00c4d4",
+		chassisBorderOuter: "#00b8c8",
+		chassisBorderInner: "rgba(0, 220, 235, 0.45)",
+		chassisShadow: "0 14px 36px rgba(0, 195, 215, 0.25)",
+		titlebarBg: "#00c4d4",
+		titlebarInactiveBg: "#006873",
+		titlebarText: "#020608",
+		titlebarLinesColor: "#021214",
+		titlebarBtnBg: "#020a0c",
+		titlebarBtnText: "#00e5f5",
+		lcdBg: "#00c4d4",
+		lcdBorder: "#008894",
+		lcdDigitColor: "#020a0c",
+		lcdDigitGlow: "rgba(0, 20, 24, 0.25)",
+		lcdTextColor: "#020c0e",
+		lcdDimColor: "#006b75",
+		lcdBadgeActiveBg: "#020a0c",
+		lcdBadgeActiveText: "#00e5f5",
+		specLow: "#004d54",
+		specMid: "#002c30",
+		specHigh: "#001214",
+		specPeak: "#000000",
+		oscColor: "#001417",
+		sliderTrackBg: "#031518",
+		sliderFillBg: "#00d2e2",
+		sliderThumbBg: "#00d8e8",
+		sliderThumbBorder: "#020a0c",
+		btnBg: "#041215",
+		btnHoverBg: "#003e45",
+		btnActiveBg: "#00c4d4",
+		btnBorder: "#00a8b8",
+		btnText: "#00d8e8",
+		btnActiveText: "#020a0c",
+		ledOnColor: "#00e5f5",
+		ledOnGlow: "rgba(0, 229, 245, 0.95)",
+		ledOffColor: "#083338",
+		eqBg: "#020506",
+		eqGraphBg: "#020a0c",
+		eqGraphGrid: "rgba(0, 210, 228, 0.24)",
+		eqCurveColor: "#00d8e8",
+		eqLabelBarBg: "#031417",
+		eqLabelText: "#00d8e8",
+		eqRulerText: "#00c4d4",
+		plBg: "#000000",
+		plText: "#00c8d8",
+		plCurrentText: "#ffffff",
+		plSelectedBg: "#005b66",
+		plSelectedText: "#7ff6ff",
+		plFooterBg: "#00c4d4",
+		plScrollTrack: "#020c0e",
+		plScrollThumb: "#00d2e2",
+		boltPrimary: "#00c4d4",
+		boltSecondary: "#7ff6ff",
+		accentHex: "#00c8d8"
+	},
+	{
+		id: "neon-orange",
+		name: "Neon Orange Series",
+		year: "2000",
+		author: "NSO Vector Tech",
+		category: "scifi",
+		eraNote: "Interfaccia vettoriale futuristica nero e giallo-ambra neon con linee circuitate ad alta precisione.",
+		chromeStyle: "classic-sharp",
+		titlebarLabel: "NEON ORANGE",
+		previewImage: "/skins/neon-orange.png",
+		artBgImage: "/skins/neon-orange.png",
+		artBgOpacity: .28,
+		chassisBg: "#050400",
+		chassisSecondaryBg: "#120d00",
+		chassisBorderOuter: "#ffbe00",
+		chassisBorderInner: "rgba(255, 190, 0, 0.5)",
+		chassisShadow: "0 14px 38px rgba(255, 180, 0, 0.24)",
+		titlebarBg: "linear-gradient(90deg, #ffbe00 0%, #1a1200 26%, #1a1200 74%, #ffbe00 100%)",
+		titlebarInactiveBg: "#1a1300",
+		titlebarText: "#ffcb1f",
+		titlebarLinesColor: "#ffbe00",
+		titlebarBtnBg: "#140e00",
+		titlebarBtnText: "#ffbe00",
+		lcdBg: "#070500",
+		lcdBorder: "#ffbe00",
+		lcdDigitColor: "#ffca18",
+		lcdDigitGlow: "rgba(255, 196, 0, 0.85)",
+		lcdTextColor: "#ffca18",
+		lcdDimColor: "#5c4300",
+		lcdBadgeActiveBg: "#ffbe00",
+		lcdBadgeActiveText: "#000000",
+		specLow: "#d99800",
+		specMid: "#ffbe00",
+		specHigh: "#ffe066",
+		specPeak: "#ffffff",
+		oscColor: "#ffca18",
+		sliderTrackBg: "#140e00",
+		sliderFillBg: "linear-gradient(90deg, #b87e00 0%, #ffca18 100%)",
+		sliderThumbBg: "#ffbe00",
+		sliderThumbBorder: "#000000",
+		btnBg: "#0d0900",
+		btnHoverBg: "#2b1f00",
+		btnActiveBg: "#ffbe00",
+		btnBorder: "#ffbe00",
+		btnText: "#ffca18",
+		btnActiveText: "#000000",
+		ledOnColor: "#ffca18",
+		ledOnGlow: "rgba(255, 202, 24, 0.95)",
+		ledOffColor: "#3d2c00",
+		eqBg: "#050400",
+		eqGraphBg: "#080600",
+		eqGraphGrid: "rgba(255, 190, 0, 0.28)",
+		eqCurveColor: "#ffca18",
+		eqLabelBarBg: "#0d0900",
+		eqLabelText: "#ffca18",
+		eqRulerText: "#ffbe00",
+		plBg: "#000000",
+		plText: "#e6aa00",
+		plCurrentText: "#fff0a6",
+		plSelectedBg: "#4d3800",
+		plSelectedText: "#ffdd57",
+		plFooterBg: "#0a0700",
+		plScrollTrack: "#140e00",
+		plScrollThumb: "#ffbe00",
+		boltPrimary: "#ffbe00",
+		boltSecondary: "#fff08a",
+		accentHex: "#ffbe00"
+	},
+	{
+		id: "pepsi-classic",
+		name: "Pepsi 2 Classic",
+		year: "1999",
+		author: "Pop Culture 99",
+		category: "cult",
+		eraNote: "Una delle skin pop più scaricate del 1999: blu cobalto lucido, pulsanti rosso Pepsi e display bianco ghiaccio.",
+		chromeStyle: "modern-rounded",
+		titlebarLabel: "PEPSI 2",
+		previewImage: "/skins/pepsi-classic.png",
+		artBgImage: "/skins/pepsi-classic.png",
+		artBgOpacity: .34,
+		chassisBg: "linear-gradient(180deg, #0050c8 0%, #003194 52%, #001c64 100%)",
+		chassisSecondaryBg: "linear-gradient(180deg, #1060d8 0%, #00359e 100%)",
+		chassisBorderOuter: "#001242",
+		chassisBorderInner: "rgba(255, 255, 255, 0.55)",
+		chassisShadow: "0 14px 36px rgba(0, 35, 120, 0.7)",
+		titlebarBg: "linear-gradient(90deg, #002b88 0%, #1d6ef2 50%, #002b88 100%)",
+		titlebarInactiveBg: "#0a2b78",
+		titlebarText: "#ffffff",
+		titlebarLinesColor: "#ef4444",
+		titlebarBtnBg: "linear-gradient(180deg, #ef4444 0%, #991b1b 100%)",
+		titlebarBtnText: "#ffffff",
+		lcdBg: "linear-gradient(180deg, #ffffff 0%, #dbeafe 100%)",
+		lcdBorder: "#00247a",
+		lcdDigitColor: "#020617",
+		lcdDigitGlow: "rgba(0, 60, 180, 0.25)",
+		lcdTextColor: "#002899",
+		lcdDimColor: "#93c5fd",
+		lcdBadgeActiveBg: "#dc2626",
+		lcdBadgeActiveText: "#ffffff",
+		specLow: "#16a34a",
+		specMid: "#eab308",
+		specHigh: "#ef4444",
+		specPeak: "#0033a0",
+		oscColor: "#0033cc",
+		sliderTrackBg: "#001c5e",
+		sliderFillBg: "linear-gradient(90deg, #0044cc 0%, #ef4444 100%)",
+		sliderThumbBg: "linear-gradient(180deg, #60a5fa 0%, #0033a0 100%)",
+		sliderThumbBorder: "#ffffff",
+		btnBg: "linear-gradient(180deg, #3b82f6 0%, #0038a8 55%, #002270 100%)",
+		btnHoverBg: "linear-gradient(180deg, #ef4444 0%, #b91c1c 100%)",
+		btnActiveBg: "linear-gradient(180deg, #dc2626 0%, #991b1b 100%)",
+		btnBorder: "#dbeafe",
+		btnText: "#ffffff",
+		btnActiveText: "#fef08a",
+		ledOnColor: "#ef4444",
+		ledOnGlow: "rgba(239, 68, 68, 0.95)",
+		ledOffColor: "#1e3a8a",
+		eqBg: "linear-gradient(180deg, #0047b8 0%, #002b82 100%)",
+		eqGraphBg: "#ffffff",
+		eqGraphGrid: "rgba(220, 38, 38, 0.25)",
+		eqCurveColor: "#0033cc",
+		eqLabelBarBg: "#001d63",
+		eqLabelText: "#ffffff",
+		eqRulerText: "#ffffff",
+		plBg: "#000000",
+		plText: "#00e000",
+		plCurrentText: "#ffffff",
+		plSelectedBg: "#0000ff",
+		plSelectedText: "#00ff44",
+		plFooterBg: "linear-gradient(180deg, #0044b5 0%, #00247a 100%)",
+		plScrollTrack: "#001852",
+		plScrollThumb: "linear-gradient(180deg, #ffffff 0%, #ef4444 100%)",
+		boltPrimary: "#ef4444",
+		boltSecondary: "#3b82f6",
+		accentHex: "#0044cc"
+	},
+	{
+		id: "cybermech-blue",
+		name: "CyberMech Blue",
+		year: "1999",
+		author: "Biomech Pixel Art",
+		category: "scifi",
+		eraNote: "Capolavoro di pixel-art industriale con condotte meccaniche azzurro metallico e display blu abissale.",
+		chromeStyle: "classic-sharp",
+		titlebarLabel: "CYBERMECH",
+		previewImage: "/skins/cybermech-blue.png",
+		artBgImage: "/skins/cybermech-blue.png",
+		artBgOpacity: .34,
+		chassisBg: "linear-gradient(180deg, #0088cc 0%, #005594 48%, #002c55 100%)",
+		chassisSecondaryBg: "linear-gradient(180deg, #0077b8 0%, #003c70 100%)",
+		chassisBorderOuter: "#001429",
+		chassisBorderInner: "rgba(125, 211, 252, 0.65)",
+		chassisShadow: "0 14px 36px rgba(0, 30, 65, 0.8)",
+		titlebarBg: "linear-gradient(90deg, #002c55 0%, #00a2e8 50%, #002c55 100%)",
+		titlebarInactiveBg: "#003866",
+		titlebarText: "#e0f7ff",
+		titlebarLinesColor: "#7dd3fc",
+		titlebarBtnBg: "linear-gradient(180deg, #38bdf8 0%, #0369a1 100%)",
+		titlebarBtnText: "#001529",
+		lcdBg: "#000814",
+		lcdBorder: "#00a2e8",
+		lcdDigitColor: "#00b4ff",
+		lcdDigitGlow: "rgba(0, 180, 255, 0.85)",
+		lcdTextColor: "#38bdf8",
+		lcdDimColor: "#083a5c",
+		lcdBadgeActiveBg: "#0077b6",
+		lcdBadgeActiveText: "#e0f7ff",
+		specLow: "#005f99",
+		specMid: "#00a8ff",
+		specHigh: "#7dd3fc",
+		specPeak: "#ffffff",
+		oscColor: "#38bdf8",
+		sliderTrackBg: "#001b33",
+		sliderFillBg: "linear-gradient(90deg, #005599 0%, #00c4ff 100%)",
+		sliderThumbBg: "linear-gradient(180deg, #7dd3fc 0%, #0284c7 100%)",
+		sliderThumbBorder: "#001c33",
+		btnBg: "linear-gradient(180deg, #0ea5e9 0%, #0369a1 55%, #074470 100%)",
+		btnHoverBg: "linear-gradient(180deg, #38bdf8 0%, #0284c7 100%)",
+		btnActiveBg: "linear-gradient(180deg, #0284c7 0%, #002d52 100%)",
+		btnBorder: "#001d36",
+		btnText: "#e0f2fe",
+		btnActiveText: "#ffffff",
+		ledOnColor: "#38bdf8",
+		ledOnGlow: "rgba(56, 189, 248, 0.95)",
+		ledOffColor: "#082f49",
+		eqBg: "linear-gradient(180deg, #006da8 0%, #003663 100%)",
+		eqGraphBg: "#001326",
+		eqGraphGrid: "rgba(56, 189, 248, 0.25)",
+		eqCurveColor: "#38bdf8",
+		eqLabelBarBg: "#002240",
+		eqLabelText: "#7dd3fc",
+		eqRulerText: "#bae6fd",
+		plBg: "#00060f",
+		plText: "#0088cc",
+		plCurrentText: "#38bdf8",
+		plSelectedBg: "#00487a",
+		plSelectedText: "#bae6fd",
+		plFooterBg: "linear-gradient(180deg, #006da8 0%, #002e54 100%)",
+		plScrollTrack: "#001529",
+		plScrollThumb: "linear-gradient(180deg, #38bdf8 0%, #0369a1 100%)",
+		boltPrimary: "#00a8ff",
+		boltSecondary: "#bae6fd",
+		accentHex: "#00a8ff"
+	},
+	{
+		id: "game-and-watch",
+		name: "Game & Watch LCD",
+		year: "2001",
+		author: "Handheld 1981 Tribute",
+		category: "retro-os",
+		eraNote: "Tributo alle console tascabili Game & Watch anni ’80: plastica beige crema, schermo LCD verde oliva e tasti bordeaux.",
+		chromeStyle: "modern-rounded",
+		titlebarLabel: "GAME & WATCH",
+		previewImage: "/skins/game-and-watch.png",
+		artBgImage: "/skins/game-and-watch.png",
+		artBgOpacity: .28,
+		chassisBg: "linear-gradient(180deg, #dfd4c2 0%, #cdc0aa 55%, #b9aa92 100%)",
+		chassisSecondaryBg: "#e5dbc9",
+		chassisBorderOuter: "#421e1a",
+		chassisBorderInner: "rgba(255, 250, 240, 0.8)",
+		chassisShadow: "0 14px 34px rgba(0, 0, 0, 0.52)",
+		titlebarBg: "linear-gradient(180deg, #dfd4c2 0%, #c8baa4 100%)",
+		titlebarInactiveBg: "#cfc2ad",
+		titlebarText: "#1a110e",
+		titlebarLinesColor: "#5c2d27",
+		titlebarBtnBg: "linear-gradient(180deg, #9c8e82 0%, #6b5e54 100%)",
+		titlebarBtnText: "#ffffff",
+		lcdBg: "linear-gradient(180deg, #a8afa4 0%, #99a196 100%)",
+		lcdBorder: "#3a2420",
+		lcdDigitColor: "#111411",
+		lcdDigitGlow: "rgba(17, 20, 17, 0.14)",
+		lcdTextColor: "#141714",
+		lcdDimColor: "#767e73",
+		lcdBadgeActiveBg: "#232923",
+		lcdBadgeActiveText: "#c8d1c4",
+		specLow: "#2b302a",
+		specMid: "#1c201b",
+		specHigh: "#0f120e",
+		specPeak: "#000000",
+		oscColor: "#141814",
+		sliderTrackBg: "#7a8277",
+		sliderFillBg: "#232822",
+		sliderThumbBg: "linear-gradient(180deg, #b83232 0%, #7a1818 100%)",
+		sliderThumbBorder: "#2e100e",
+		btnBg: "linear-gradient(180deg, #c7c3bc 0%, #969087 100%)",
+		btnHoverBg: "linear-gradient(180deg, #dad6cf 0%, #aba59b 100%)",
+		btnActiveBg: "linear-gradient(180deg, #b82929 0%, #7d1515 100%)",
+		btnBorder: "#421e1a",
+		btnText: "#1a110e",
+		btnActiveText: "#ffffff",
+		ledOnColor: "#b91c1c",
+		ledOnGlow: "rgba(185, 28, 28, 0.75)",
+		ledOffColor: "#786860",
+		eqBg: "linear-gradient(180deg, #dfd4c2 0%, #c6b8a2 100%)",
+		eqGraphBg: "#a4aba0",
+		eqGraphGrid: "rgba(20, 24, 20, 0.18)",
+		eqCurveColor: "#111411",
+		eqLabelBarBg: "#522924",
+		eqLabelText: "#f5ece0",
+		eqRulerText: "#2b1b18",
+		plBg: "#9ca398",
+		plText: "#2c312b",
+		plCurrentText: "#0d100d",
+		plSelectedBg: "#777e73",
+		plSelectedText: "#0b0e0b",
+		plFooterBg: "linear-gradient(180deg, #d8ccb8 0%, #bfb19a 100%)",
+		plScrollTrack: "#8b9287",
+		plScrollThumb: "#421e1a",
+		boltPrimary: "#9e1f1f",
+		boltSecondary: "#dfd4c2",
+		accentHex: "#9e1f1f"
+	},
+	{
+		id: "star-silver-blue",
+		name: "Star Silver-Blue",
+		year: "2001",
+		author: "Y2K Studio Deck",
+		category: "hifi",
+		eraNote: "Argento spazzolato Y2K, display a matrice blu zaffiro, equalizzatore verde mela e indicatori oro.",
+		chromeStyle: "modern-rounded",
+		titlebarLabel: "WINAMP STAR",
+		previewImage: "/skins/star-silver-blue.png",
+		artBgImage: "/skins/star-silver-blue.png",
+		artBgOpacity: .22,
+		chassisBg: "linear-gradient(180deg, #eef2f6 0%, #d1d8e0 52%, #a8b2be 100%)",
+		chassisSecondaryBg: "linear-gradient(180deg, #f8fafc 0%, #dce3ec 100%)",
+		chassisBorderOuter: "#475569",
+		chassisBorderInner: "rgba(255, 255, 255, 0.92)",
+		chassisShadow: "0 14px 36px rgba(0, 0, 0, 0.5)",
+		titlebarBg: "linear-gradient(180deg, #e2e8f0 0%, #94a3b8 100%)",
+		titlebarInactiveBg: "#cbd5e1",
+		titlebarText: "#0f172a",
+		titlebarLinesColor: "#64748b",
+		titlebarBtnBg: "linear-gradient(180deg, #ffffff 0%, #cbd5e1 100%)",
+		titlebarBtnText: "#1e293b",
+		lcdBg: "linear-gradient(180deg, #003899 0%, #0055cc 50%, #002a78 100%)",
+		lcdBorder: "#002266",
+		lcdDigitColor: "#ffffff",
+		lcdDigitGlow: "rgba(147, 197, 253, 0.7)",
+		lcdTextColor: "#e0f2fe",
+		lcdDimColor: "#3b82f6",
+		lcdBadgeActiveBg: "#fef08a",
+		lcdBadgeActiveText: "#1e293b",
+		specLow: "#6cc24a",
+		specMid: "#bae6fd",
+		specHigh: "#ffffff",
+		specPeak: "#fef08a",
+		oscColor: "#ffffff",
+		sliderTrackBg: "#94a3b8",
+		sliderFillBg: "linear-gradient(90deg, #52b030 0%, #7dd957 100%)",
+		sliderThumbBg: "linear-gradient(180deg, #7dd3fc 0%, #2563eb 100%)",
+		sliderThumbBorder: "#0f172a",
+		btnBg: "linear-gradient(180deg, #ffffff 0%, #e2e8f0 60%, #cbd5e1 100%)",
+		btnHoverBg: "linear-gradient(180deg, #fef9c3 0%, #fde047 100%)",
+		btnActiveBg: "linear-gradient(180deg, #fef08a 0%, #facc15 100%)",
+		btnBorder: "#94a3b8",
+		btnText: "#334155",
+		btnActiveText: "#0f172a",
+		ledOnColor: "#6cc24a",
+		ledOnGlow: "rgba(108, 194, 74, 0.9)",
+		ledOffColor: "#94a3b8",
+		eqBg: "linear-gradient(180deg, #f1f5f9 0%, #cbd5e1 100%)",
+		eqGraphBg: "#003c9e",
+		eqGraphGrid: "rgba(147, 197, 253, 0.28)",
+		eqCurveColor: "#ffffff",
+		eqLabelBarBg: "#94a3b8",
+		eqLabelText: "#0f172a",
+		eqRulerText: "#334155",
+		plBg: "#06124d",
+		plText: "#93c5fd",
+		plCurrentText: "#ffffff",
+		plSelectedBg: "#1d4ed8",
+		plSelectedText: "#ffffff",
+		plFooterBg: "linear-gradient(180deg, #e2e8f0 0%, #b8c2ce 100%)",
+		plScrollTrack: "#0a1c66",
+		plScrollThumb: "linear-gradient(180deg, #7dd3fc 0%, #6cc24a 100%)",
+		boltPrimary: "#0055cc",
+		boltSecondary: "#6cc24a",
+		accentHex: "#0055cc"
+	},
+	{
+		id: "deus-ex-amp",
+		name: "Deus Ex Amp v2.0",
+		year: "2000",
+		author: "UNATCO Cyber HUD",
+		category: "scifi",
+		eraNote: "Ispirata all’HUD di Deus Ex (2000): metallo scuro tattico, barre blu zaffiro e controlli cibernetici.",
+		chromeStyle: "classic-sharp",
+		titlebarLabel: "DEUS EX AMP V2.0",
+		previewImage: "/skins/deus-ex-amp.png",
+		artBgImage: "/skins/deus-ex-amp.png",
+		artBgOpacity: .26,
+		chassisBg: "linear-gradient(180deg, #43474f 0%, #2c3037 52%, #1d2026 100%)",
+		chassisSecondaryBg: "linear-gradient(180deg, #3a3e46 0%, #23262c 100%)",
+		chassisBorderOuter: "#0e1014",
+		chassisBorderInner: "rgba(148, 163, 184, 0.45)",
+		chassisShadow: "0 14px 38px rgba(0, 0, 0, 0.78)",
+		titlebarBg: "linear-gradient(90deg, #1b2240 0%, #3a4678 50%, #1b2240 100%)",
+		titlebarInactiveBg: "#232838",
+		titlebarText: "#f1f5f9",
+		titlebarLinesColor: "#60a5fa",
+		titlebarBtnBg: "linear-gradient(180deg, #60a5fa 0%, #1d4ed8 100%)",
+		titlebarBtnText: "#ffffff",
+		lcdBg: "#040812",
+		lcdBorder: "#3b82f6",
+		lcdDigitColor: "#3898ff",
+		lcdDigitGlow: "rgba(56, 152, 255, 0.75)",
+		lcdTextColor: "#7cc4ff",
+		lcdDimColor: "#1e3a5f",
+		lcdBadgeActiveBg: "#1d4ed8",
+		lcdBadgeActiveText: "#ffffff",
+		specLow: "#1d4ed8",
+		specMid: "#3898ff",
+		specHigh: "#93c5fd",
+		specPeak: "#ffffff",
+		oscColor: "#3898ff",
+		sliderTrackBg: "#0b0e14",
+		sliderFillBg: "linear-gradient(90deg, #1d4ed8 0%, #3898ff 100%)",
+		sliderThumbBg: "linear-gradient(180deg, #e2e8f0 0%, #94a3b8 55%, #475569 100%)",
+		sliderThumbBorder: "#0f172a",
+		btnBg: "linear-gradient(180deg, #cfd6e0 0%, #8d97a6 55%, #5c6573 100%)",
+		btnHoverBg: "linear-gradient(180deg, #e2e8f0 0%, #93c5fd 100%)",
+		btnActiveBg: "linear-gradient(180deg, #2563eb 0%, #1e40af 100%)",
+		btnBorder: "#0f172a",
+		btnText: "#0f172a",
+		btnActiveText: "#ffffff",
+		ledOnColor: "#3898ff",
+		ledOnGlow: "rgba(56, 152, 255, 0.95)",
+		ledOffColor: "#1e293b",
+		eqBg: "linear-gradient(180deg, #3c4048 0%, #24272d 100%)",
+		eqGraphBg: "#060c18",
+		eqGraphGrid: "rgba(56, 152, 255, 0.25)",
+		eqCurveColor: "#3898ff",
+		eqLabelBarBg: "#1b1e24",
+		eqLabelText: "#7cc4ff",
+		eqRulerText: "#cbd5e1",
+		plBg: "#020408",
+		plText: "#cbd5e1",
+		plCurrentText: "#3898ff",
+		plSelectedBg: "#0d3178",
+		plSelectedText: "#ffffff",
+		plFooterBg: "linear-gradient(180deg, #3d414a 0%, #20232a 100%)",
+		plScrollTrack: "#0c1018",
+		plScrollThumb: "linear-gradient(180deg, #60a5fa 0%, #1d4ed8 100%)",
+		boltPrimary: "#3898ff",
+		boltSecondary: "#cbd5e1",
+		accentHex: "#3898ff"
+	},
+	{
+		id: "sound-check-anime",
+		name: "Sound Check Sepia",
+		year: "2001",
+		author: "サウンドマン Digital Art",
+		category: "cult",
+		eraNote: "Illustrazione anime disegnata a matita in toni seppia e pergamena calda con display vintage tortora.",
+		chromeStyle: "modern-rounded",
+		titlebarLabel: "SOUND CHECK",
+		previewImage: "/skins/sound-check-anime.png",
+		artBgImage: "/skins/sound-check-anime.png",
+		artBgOpacity: .36,
+		chassisBg: "linear-gradient(180deg, #eee5d8 0%, #ded2c0 55%, #cfc0ab 100%)",
+		chassisSecondaryBg: "#f3ece2",
+		chassisBorderOuter: "#6e5a47",
+		chassisBorderInner: "rgba(255, 252, 245, 0.85)",
+		chassisShadow: "0 14px 34px rgba(55, 40, 25, 0.45)",
+		titlebarBg: "linear-gradient(180deg, #e5dac9 0%, #cfc1ae 100%)",
+		titlebarInactiveBg: "#d8cbb8",
+		titlebarText: "#543c26",
+		titlebarLinesColor: "#8c735b",
+		titlebarBtnBg: "linear-gradient(180deg, #c2b29e 0%, #8f7b65 100%)",
+		titlebarBtnText: "#fffaf2",
+		lcdBg: "linear-gradient(180deg, #cfc5b8 0%, #bfb3a4 100%)",
+		lcdBorder: "#7a6652",
+		lcdDigitColor: "#3d2a19",
+		lcdDigitGlow: "rgba(61, 42, 25, 0.15)",
+		lcdTextColor: "#4a321d",
+		lcdDimColor: "#91806d",
+		lcdBadgeActiveBg: "#6e4e2e",
+		lcdBadgeActiveText: "#fff8ee",
+		specLow: "#8a6f54",
+		specMid: "#6b5139",
+		specHigh: "#473320",
+		specPeak: "#2b1d10",
+		oscColor: "#4a321d",
+		sliderTrackBg: "#b8aa98",
+		sliderFillBg: "linear-gradient(90deg, #75583c 0%, #523b24 100%)",
+		sliderThumbBg: "linear-gradient(180deg, #e8ddd0 0%, #a38e77 100%)",
+		sliderThumbBorder: "#543c26",
+		btnBg: "linear-gradient(180deg, #e5dacb 0%, #bfa992 100%)",
+		btnHoverBg: "linear-gradient(180deg, #f5ede2 0%, #d4c1ab 100%)",
+		btnActiveBg: "linear-gradient(180deg, #7d5b3b 0%, #573d25 100%)",
+		btnBorder: "#755f4a",
+		btnText: "#47311e",
+		btnActiveText: "#fffaf2",
+		ledOnColor: "#8f5b28",
+		ledOnGlow: "rgba(143, 91, 40, 0.8)",
+		ledOffColor: "#b5a490",
+		eqBg: "linear-gradient(180deg, #ebe2d4 0%, #d5c7b4 100%)",
+		eqGraphBg: "#dfd4c5",
+		eqGraphGrid: "rgba(84, 60, 38, 0.2)",
+		eqCurveColor: "#5c3f24",
+		eqLabelBarBg: "#a69480",
+		eqLabelText: "#fff9f0",
+		eqRulerText: "#543c26",
+		plBg: "#c9c2b8",
+		plText: "#7a4d1a",
+		plCurrentText: "#ffffff",
+		plSelectedBg: "#b3b9c9",
+		plSelectedText: "#5e3910",
+		plFooterBg: "linear-gradient(180deg, #e5dacb 0%, #cfc1ae 100%)",
+		plScrollTrack: "#b5aa9c",
+		plScrollThumb: "#7a6149",
+		boltPrimary: "#8a5a2b",
+		boltSecondary: "#e8d8c3",
+		accentHex: "#8a5a2b"
+	},
+	{
+		id: "rei-amp",
+		name: "Rei Amp (Ice Blue)",
+		year: "2000",
+		author: "Evangelion Fan Classic",
+		category: "cult",
+		eraNote: "Atmosfera anime blu ghiaccio e bianco perla ispirata a Rei Ayanami con slider azzurri in rilievo 3D.",
+		chromeStyle: "modern-rounded",
+		titlebarLabel: "REI AMP",
+		previewImage: "/skins/rei-amp.png",
+		artBgImage: "/skins/rei-amp.png",
+		artBgOpacity: .36,
+		chassisBg: "linear-gradient(180deg, #d7e7f7 0%, #b5d0eb 52%, #92b6dc 100%)",
+		chassisSecondaryBg: "linear-gradient(180deg, #eaf3fc 0%, #c6dcf2 100%)",
+		chassisBorderOuter: "#4a6e94",
+		chassisBorderInner: "rgba(255, 255, 255, 0.9)",
+		chassisShadow: "0 14px 36px rgba(30, 58, 95, 0.45)",
+		titlebarBg: "linear-gradient(180deg, #b8d5f0 0%, #86afd6 100%)",
+		titlebarInactiveBg: "#a6c6e4",
+		titlebarText: "#1e3a5f",
+		titlebarLinesColor: "#5b84ad",
+		titlebarBtnBg: "linear-gradient(180deg, #e6f2ff 0%, #7ea7cf 100%)",
+		titlebarBtnText: "#1e3a5f",
+		lcdBg: "linear-gradient(180deg, #88aecf 0%, #6d96bd 100%)",
+		lcdBorder: "#3b6085",
+		lcdDigitColor: "#0c2440",
+		lcdDigitGlow: "rgba(255, 255, 255, 0.45)",
+		lcdTextColor: "#0e2847",
+		lcdDimColor: "#4c7399",
+		lcdBadgeActiveBg: "#274d78",
+		lcdBadgeActiveText: "#e6f2ff",
+		specLow: "#365e8a",
+		specMid: "#234469",
+		specHigh: "#0e243d",
+		specPeak: "#ffffff",
+		oscColor: "#102a47",
+		sliderTrackBg: "#6d94ba",
+		sliderFillBg: "linear-gradient(90deg, #4b79a8 0%, #9bc2e8 100%)",
+		sliderThumbBg: "linear-gradient(180deg, #e6f2ff 0%, #759ec7 100%)",
+		sliderThumbBorder: "#274a6e",
+		btnBg: "linear-gradient(180deg, #dcebfa 0%, #8fb5db 100%)",
+		btnHoverBg: "linear-gradient(180deg, #f0f8ff 0%, #a8c9eb 100%)",
+		btnActiveBg: "linear-gradient(180deg, #3c6999 0%, #24476e 100%)",
+		btnBorder: "#4e759c",
+		btnText: "#1b3859",
+		btnActiveText: "#ffffff",
+		ledOnColor: "#2563eb",
+		ledOnGlow: "rgba(37, 99, 235, 0.85)",
+		ledOffColor: "#7ea2c7",
+		eqBg: "linear-gradient(180deg, #d3e5f5 0%, #a5c4e3 100%)",
+		eqGraphBg: "#7ba3c9",
+		eqGraphGrid: "rgba(15, 40, 70, 0.22)",
+		eqCurveColor: "#0f2847",
+		eqLabelBarBg: "#6e95bd",
+		eqLabelText: "#ffffff",
+		eqRulerText: "#1e3a5f",
+		plBg: "#8fb4d6",
+		plText: "#2c4f73",
+		plCurrentText: "#0a2038",
+		plSelectedBg: "#5c8cb8",
+		plSelectedText: "#0a2038",
+		plFooterBg: "linear-gradient(180deg, #cfe3f5 0%, #99bce0 100%)",
+		plScrollTrack: "#789fc4",
+		plScrollThumb: "linear-gradient(180deg, #e6f2ff 0%, #6a94bf 100%)",
+		boltPrimary: "#4a85bf",
+		boltSecondary: "#e6f2ff",
+		accentHex: "#60a5fa"
+	},
+	{
+		id: "chrome-red-led",
+		name: "Chrome Red LED",
+		year: "1999",
+		author: "Liquid Metal Hi-Fi",
+		category: "hifi",
+		eraNote: "Barre cromate a specchio su fondo nero assoluto con LED rosso fuoco ad alto contrasto.",
+		chromeStyle: "brushed-hifi",
+		titlebarLabel: "CHROME RED",
+		previewImage: "/skins/chrome-red-led.png",
+		artBgImage: "/skins/chrome-red-led.png",
+		artBgOpacity: .24,
+		chassisBg: "linear-gradient(180deg, #f5f5f7 0%, #b5b8be 28%, #5a5d63 52%, #d8dadf 82%, #8e9198 100%)",
+		chassisSecondaryBg: "linear-gradient(180deg, #eceef2 0%, #a2a6ad 100%)",
+		chassisBorderOuter: "#141517",
+		chassisBorderInner: "rgba(255, 255, 255, 0.92)",
+		chassisShadow: "0 14px 36px rgba(0, 0, 0, 0.72)",
+		titlebarBg: "linear-gradient(180deg, #f2f4f7 0%, #8f939c 55%, #4d5057 100%)",
+		titlebarInactiveBg: "#6c7078",
+		titlebarText: "#111317",
+		titlebarLinesColor: "#dc2626",
+		titlebarBtnBg: "linear-gradient(180deg, #2b2d30 0%, #090a0c 100%)",
+		titlebarBtnText: "#ff2424",
+		lcdBg: "#000000",
+		lcdBorder: "#7c8087",
+		lcdDigitColor: "#ff2222",
+		lcdDigitGlow: "rgba(255, 34, 34, 0.85)",
+		lcdTextColor: "#ff3333",
+		lcdDimColor: "#5c0e0e",
+		lcdBadgeActiveBg: "#991b1b",
+		lcdBadgeActiveText: "#ffffff",
+		specLow: "#b91c1c",
+		specMid: "#ef4444",
+		specHigh: "#ff6666",
+		specPeak: "#ffffff",
+		oscColor: "#ff2a2a",
+		sliderTrackBg: "#0a0a0c",
+		sliderFillBg: "linear-gradient(90deg, #991b1b 0%, #ff2424 100%)",
+		sliderThumbBg: "linear-gradient(180deg, #f8fafc 0%, #94a3b8 55%, #475569 100%)",
+		sliderThumbBorder: "#090a0c",
+		btnBg: "linear-gradient(180deg, #f8fafc 0%, #cbd5e1 50%, #94a3b8 100%)",
+		btnHoverBg: "linear-gradient(180deg, #ffffff 0%, #e2e8f0 100%)",
+		btnActiveBg: "linear-gradient(180deg, #b91c1c 0%, #7f1d1d 100%)",
+		btnBorder: "#272a30",
+		btnText: "#111317",
+		btnActiveText: "#ffffff",
+		ledOnColor: "#ff2222",
+		ledOnGlow: "rgba(255, 34, 34, 0.95)",
+		ledOffColor: "#3b1111",
+		eqBg: "linear-gradient(180deg, #0c0d0f 0%, #d4d7dc 50%, #0c0d0f 100%)",
+		eqGraphBg: "#000000",
+		eqGraphGrid: "rgba(255, 34, 34, 0.25)",
+		eqCurveColor: "#ff3333",
+		eqLabelBarBg: "#121317",
+		eqLabelText: "#ff3b3b",
+		eqRulerText: "#e2e8f0",
+		plBg: "#000000",
+		plText: "#e62222",
+		plCurrentText: "#ff5555",
+		plSelectedBg: "#5c2626",
+		plSelectedText: "#ff3333",
+		plFooterBg: "linear-gradient(180deg, #e5e7eb 0%, #9ca3af 100%)",
+		plScrollTrack: "#0a0a0c",
+		plScrollThumb: "linear-gradient(180deg, #f8fafc 0%, #9ca3af 100%)",
+		boltPrimary: "#ff2222",
+		boltSecondary: "#e5e7eb",
+		accentHex: "#ef4444"
+	},
+	{
+		id: "teck-circuit",
+		name: "Teck Circuitboard",
+		year: "1999",
+		author: "Bio-Chrome PCB",
+		category: "scifi",
+		eraNote: "Cornice in cromo liquido scolpito su circuito stampato ciano elettrico con cursori EQ verde smeraldo.",
+		chromeStyle: "brushed-hifi",
+		titlebarLabel: "TECK CIRCUIT",
+		previewImage: "/skins/teck-circuit.png",
+		artBgImage: "/skins/teck-circuit.png",
+		artBgOpacity: .34,
+		chassisBg: "linear-gradient(180deg, #06282c 0%, #031518 55%, #1d2429 100%)",
+		chassisSecondaryBg: "linear-gradient(180deg, #8896a3 0%, #444f59 100%)",
+		chassisBorderOuter: "#00d8d8",
+		chassisBorderInner: "rgba(180, 245, 250, 0.6)",
+		chassisShadow: "0 14px 36px rgba(0, 210, 210, 0.25)",
+		titlebarBg: "linear-gradient(90deg, #323c45 0%, #00d0d0 50%, #323c45 100%)",
+		titlebarInactiveBg: "#27323b",
+		titlebarText: "#041214",
+		titlebarLinesColor: "#00e5e5",
+		titlebarBtnBg: "linear-gradient(180deg, #86efac 0%, #16a34a 100%)",
+		titlebarBtnText: "#021208",
+		lcdBg: "#04161a",
+		lcdBorder: "#00cccc",
+		lcdDigitColor: "#00e8ff",
+		lcdDigitGlow: "rgba(0, 232, 255, 0.85)",
+		lcdTextColor: "#7ceeff",
+		lcdDimColor: "#0f4d57",
+		lcdBadgeActiveBg: "#009999",
+		lcdBadgeActiveText: "#ffffff",
+		specLow: "#008899",
+		specMid: "#00d8e8",
+		specHigh: "#80f7ff",
+		specPeak: "#22c55e",
+		oscColor: "#00f0ff",
+		sliderTrackBg: "#031214",
+		sliderFillBg: "linear-gradient(90deg, #008a8a 0%, #00e5e5 100%)",
+		sliderThumbBg: "linear-gradient(180deg, #4ade80 0%, #15803d 100%)",
+		sliderThumbBorder: "#02140a",
+		btnBg: "linear-gradient(180deg, #b8c4cf 0%, #6d7a85 55%, #465059 100%)",
+		btnHoverBg: "linear-gradient(180deg, #d8e2eb 0%, #8696a3 100%)",
+		btnActiveBg: "linear-gradient(180deg, #00b8b8 0%, #006666 100%)",
+		btnBorder: "#161c21",
+		btnText: "#0f172a",
+		btnActiveText: "#ffffff",
+		ledOnColor: "#22c55e",
+		ledOnGlow: "rgba(34, 197, 94, 0.95)",
+		ledOffColor: "#133822",
+		eqBg: "linear-gradient(180deg, #041d21 0%, #031214 100%)",
+		eqGraphBg: "#020f12",
+		eqGraphGrid: "rgba(0, 232, 232, 0.26)",
+		eqCurveColor: "#22ff66",
+		eqLabelBarBg: "#1c242b",
+		eqLabelText: "#00e8ff",
+		eqRulerText: "#94a3b8",
+		plBg: "#5b6875",
+		plText: "#1e2730",
+		plCurrentText: "#060a0e",
+		plSelectedBg: "#7a8a99",
+		plSelectedText: "#060a0e",
+		plFooterBg: "linear-gradient(180deg, #74828f 0%, #4b5661 100%)",
+		plScrollTrack: "#3d4752",
+		plScrollThumb: "linear-gradient(180deg, #b8c4cf 0%, #64748b 100%)",
+		boltPrimary: "#00e5e5",
+		boltSecondary: "#22c55e",
+		accentHex: "#00d8d8"
+	},
+	{
+		id: "fallout-pipboy",
+		name: "Fallout Pip-Boy 3000",
+		year: "2008",
+		author: "Vault-Tec Radio",
+		category: "cult",
+		eraNote: "Schermo CRT a fosfori verdi Vault-Tec incastonato nella scocca metallica vissuta del Pip-Boy 3000.",
+		chromeStyle: "brushed-hifi",
+		titlebarLabel: "VAULT-TEC PIP-BOY",
+		previewImage: "/skins/fallout-pipboy.png",
+		artBgImage: "/skins/fallout-pipboy.png",
+		artBgOpacity: .34,
+		chassisBg: "linear-gradient(180deg, #4b4933 0%, #2b341e 35%, #0c260e 100%)",
+		chassisSecondaryBg: "linear-gradient(180deg, #545138 0%, #333122 100%)",
+		chassisBorderOuter: "#1c1b12",
+		chassisBorderInner: "rgba(40, 255, 65, 0.38)",
+		chassisShadow: "0 14px 38px rgba(0, 45, 10, 0.8)",
+		titlebarBg: "linear-gradient(180deg, #59553c 0%, #333122 100%)",
+		titlebarInactiveBg: "#3b3928",
+		titlebarText: "#24ff3e",
+		titlebarLinesColor: "#1ad630",
+		titlebarBtnBg: "linear-gradient(180deg, #696548 0%, #3b3827 100%)",
+		titlebarBtnText: "#e5e5cc",
+		lcdBg: "linear-gradient(180deg, #061c08 0%, #0b2e0e 100%)",
+		lcdBorder: "#18cc2c",
+		lcdDigitColor: "#22ff3b",
+		lcdDigitGlow: "rgba(34, 255, 59, 0.85)",
+		lcdTextColor: "#29ff42",
+		lcdDimColor: "#125c1a",
+		lcdBadgeActiveBg: "#1be032",
+		lcdBadgeActiveText: "#041a06",
+		specLow: "#14b828",
+		specMid: "#22ff3b",
+		specHigh: "#9cff9e",
+		specPeak: "#e8ffe8",
+		oscColor: "#22ff3b",
+		sliderTrackBg: "#081f0a",
+		sliderFillBg: "linear-gradient(90deg, #16a327 0%, #22ff3b 100%)",
+		sliderThumbBg: "#22ff3b",
+		sliderThumbBorder: "#051c07",
+		btnBg: "linear-gradient(180deg, #0d3611 0%, #072109 100%)",
+		btnHoverBg: "linear-gradient(180deg, #16591d 0%, #0c3810 100%)",
+		btnActiveBg: "#22ff3b",
+		btnBorder: "#1ee635",
+		btnText: "#24ff3e",
+		btnActiveText: "#041a06",
+		ledOnColor: "#22ff3b",
+		ledOnGlow: "rgba(34, 255, 59, 0.95)",
+		ledOffColor: "#103b14",
+		eqBg: "linear-gradient(180deg, #0b290e 0%, #051807 100%)",
+		eqGraphBg: "#061a08",
+		eqGraphGrid: "rgba(34, 255, 59, 0.25)",
+		eqCurveColor: "#22ff3b",
+		eqLabelBarBg: "#0a210c",
+		eqLabelText: "#24ff3e",
+		eqRulerText: "#24ff3e",
+		plBg: "#0b210d",
+		plText: "#22c536",
+		plCurrentText: "#8cff97",
+		plSelectedBg: "#39e64c",
+		plSelectedText: "#041a06",
+		plFooterBg: "linear-gradient(180deg, #545038 0%, #2e2c1e 100%)",
+		plScrollTrack: "#171a10",
+		plScrollThumb: "linear-gradient(180deg, #918c68 0%, #545038 100%)",
+		boltPrimary: "#22ff3b",
+		boltSecondary: "#d9c562",
+		accentHex: "#22ff3b"
 	}
 ];
 var DESKTOP_BACKDROPS = [
@@ -14242,16 +15330,20 @@ var CATEGORIES = [
 		label: "Ufficiali"
 	},
 	{
+		id: "cult",
+		label: "Cult & Pop"
+	},
+	{
 		id: "hifi",
 		label: "Hi-Fi"
 	},
 	{
-		id: "retro-os",
-		label: "OS Retro"
-	},
-	{
 		id: "scifi",
 		label: "Sci-Fi"
+	},
+	{
+		id: "retro-os",
+		label: "OS Retro"
 	}
 ];
 var SCALE_OPTIONS = [
@@ -14264,6 +15356,20 @@ var SCALE_OPTIONS = [
 /** Live miniature Winamp renderer so every skin shows its real chrome, LCD, spectrum & playlist */
 var MiniSkinPreview = ({ skin }) => {
 	const isRounded = skin.chromeStyle === "modern-rounded";
+	if (skin.previewImage) return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+		className: "w-full overflow-hidden bg-black/90 transition-transform duration-150",
+		style: {
+			border: `1px solid ${skin.chassisBorderOuter}`,
+			borderRadius: isRounded ? 7 : 3
+		},
+		children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("img", {
+			src: skin.previewImage,
+			alt: skin.name,
+			loading: "lazy",
+			className: "w-full h-[142px] object-cover object-top block",
+			style: { imageRendering: "pixelated" }
+		})
+	});
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 		className: "w-full p-1.5 transition-transform duration-150",
 		style: {
@@ -14400,9 +15506,13 @@ var SkinGalleryPanel = ({ activeSkinId, activeBackdropId, playerScale, onSelectS
 				children: [
 					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 						className: "flex items-center justify-between gap-2",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("h2", {
 							className: "text-base font-semibold tracking-tight text-white",
-							children: "Temi & Skin Storiche"
+							children: [
+								"Temi & Skin Storiche (",
+								WINAMP_SKINS.length,
+								")"
+							]
 						}), onClose && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 							type: "button",
 							onClick: onClose,
@@ -14416,7 +15526,7 @@ var SkinGalleryPanel = ({ activeSkinId, activeBackdropId, playerScale, onSelectS
 						children: "Applica all’istante le skin più celebri degli anni ’90 e 2000 senza interrompere la musica."
 					}),
 					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-						className: "flex items-center gap-1 mt-3.5 p-1 bg-slate-900/90 rounded-lg border border-slate-800 overflow-x-auto",
+						className: "flex flex-wrap items-center gap-1 mt-3.5 p-1 bg-slate-900/90 rounded-lg border border-slate-800",
 						children: CATEGORIES.map((cat) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 							type: "button",
 							onClick: () => setCategory(cat.id),
@@ -14642,243 +15752,261 @@ var EqualizerWindow = ({ skin, eqEnabled, autoEq, preamp, bands, presets, active
 			borderRadius: isRounded ? 8 : 1,
 			boxShadow: `${skin.chassisShadow}, inset 1px 1px 0 ${skin.chassisBorderInner}`
 		},
-		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-			onPointerDown: onStartDrag,
-			onDoubleClick: onToggleShade,
-			className: "flex items-center justify-between px-1.5 cursor-grab active:cursor-grabbing touch-none",
-			style: {
-				height: 15,
-				background: isRounded ? skin.chassisSecondaryBg : skin.titlebarBg,
-				borderTopLeftRadius: isRounded ? 7 : 0,
-				borderTopRightRadius: isRounded ? 7 : 0,
-				borderBottom: `1px solid ${skin.chassisBorderOuter}`
-			},
-			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				className: "flex items-center gap-2",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-					className: "font-winamp-pixel text-[8px] tracking-[0.12em] font-bold leading-none px-1.5 py-[1px]",
-					style: {
-						color: isRounded ? skin.btnText : skin.titlebarText,
-						background: isRounded ? skin.eqBg : "transparent",
-						borderRadius: isRounded ? "4px 4px 0 0" : 0
-					},
-					children: "EQUALIZER"
-				}), shaded && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-					className: "font-winamp-pixel text-[7px]",
-					style: { color: skin.eqCurveColor },
-					children: eqEnabled ? "ON" : "OFF"
+		children: [
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				onPointerDown: onStartDrag,
+				onDoubleClick: onToggleShade,
+				className: "flex items-center justify-between px-1.5 cursor-grab active:cursor-grabbing touch-none",
+				style: {
+					height: 15,
+					background: isRounded ? skin.chassisSecondaryBg : skin.titlebarBg,
+					borderTopLeftRadius: isRounded ? 7 : 0,
+					borderTopRightRadius: isRounded ? 7 : 0,
+					borderBottom: `1px solid ${skin.chassisBorderOuter}`
+				},
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "flex items-center gap-2",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+						className: "font-winamp-pixel text-[8px] tracking-[0.12em] font-bold leading-none px-1.5 py-[1px]",
+						style: {
+							color: isRounded ? skin.btnText : skin.titlebarText,
+							background: isRounded ? skin.eqBg : "transparent",
+							borderRadius: isRounded ? "4px 4px 0 0" : 0
+						},
+						children: "EQUALIZER"
+					}), shaded && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+						className: "font-winamp-pixel text-[7px]",
+						style: { color: skin.eqCurveColor },
+						children: eqEnabled ? "ON" : "OFF"
+					})]
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "flex items-center gap-[2px]",
+					onPointerDown: (e) => e.stopPropagation(),
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+						type: "button",
+						onClick: onToggleShade,
+						title: "Windowshade Equalizzatore",
+						className: "w-[10px] h-[10px] flex items-center justify-center text-[7px] font-bold cursor-pointer",
+						style: {
+							background: skin.titlebarBtnBg,
+							color: skin.titlebarBtnText,
+							border: `1px solid ${skin.chassisBorderOuter}`,
+							borderRadius: isRounded ? 2 : 0
+						},
+						children: "_"
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+						type: "button",
+						onClick: onClose,
+						title: "Chiudi Equalizzatore",
+						className: "w-[10px] h-[10px] flex items-center justify-center text-[7px] font-bold cursor-pointer",
+						style: {
+							background: skin.titlebarBtnBg,
+							color: skin.titlebarBtnText,
+							border: `1px solid ${skin.chassisBorderOuter}`,
+							borderRadius: isRounded ? 2 : 0
+						},
+						children: "×"
+					})]
 				})]
-			}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				className: "flex items-center gap-[2px]",
-				onPointerDown: (e) => e.stopPropagation(),
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-					type: "button",
-					onClick: onToggleShade,
-					title: "Windowshade Equalizzatore",
-					className: "w-[10px] h-[10px] flex items-center justify-center text-[7px] font-bold cursor-pointer",
-					style: {
-						background: skin.titlebarBtnBg,
-						color: skin.titlebarBtnText,
-						border: `1px solid ${skin.chassisBorderOuter}`,
-						borderRadius: isRounded ? 2 : 0
-					},
-					children: "_"
-				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-					type: "button",
-					onClick: onClose,
-					title: "Chiudi Equalizzatore",
-					className: "w-[10px] h-[10px] flex items-center justify-center text-[7px] font-bold cursor-pointer",
-					style: {
-						background: skin.titlebarBtnBg,
-						color: skin.titlebarBtnText,
-						border: `1px solid ${skin.chassisBorderOuter}`,
-						borderRadius: isRounded ? 2 : 0
-					},
-					children: "×"
-				})]
-			})]
-		}), !shaded && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-			className: "flex flex-col justify-between",
-			style: { height: 100 },
-			children: [
-				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "flex items-center justify-between px-2 pt-[4px] gap-1 relative",
-					children: [
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "flex items-center gap-[3px]",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-								type: "button",
-								onClick: onToggleEqEnabled,
-								title: "Attiva / Disattiva Equalizzatore",
-								className: "winamp-btn-classic font-winamp-pixel text-[7px] px-[5px] h-[14px] flex items-center justify-center cursor-pointer",
+			}),
+			!shaded && skin.artBgImage && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+				"aria-hidden": "true",
+				className: "pointer-events-none absolute inset-x-0 bottom-0 z-0 overflow-hidden",
+				style: {
+					top: 15,
+					backgroundImage: `url(${skin.artBgImage})`,
+					backgroundSize: "275px 348px",
+					backgroundPosition: "0 -131px",
+					backgroundRepeat: "no-repeat",
+					opacity: skin.artBgOpacity ?? .25,
+					imageRendering: "pixelated",
+					borderBottomLeftRadius: isRounded ? 7 : 0,
+					borderBottomRightRadius: isRounded ? 7 : 0
+				}
+			}),
+			!shaded && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "relative z-10 flex flex-col justify-between",
+				style: { height: 100 },
+				children: [
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "flex items-center justify-between px-2 pt-[4px] gap-1 relative",
+						children: [
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "flex items-center gap-[3px]",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+									type: "button",
+									onClick: onToggleEqEnabled,
+									title: "Attiva / Disattiva Equalizzatore",
+									className: "winamp-btn-classic font-winamp-pixel text-[7px] px-[5px] h-[14px] flex items-center justify-center cursor-pointer",
+									style: {
+										background: eqEnabled ? skin.btnActiveBg : skin.btnBg,
+										color: eqEnabled ? skin.btnActiveText : skin.btnText,
+										border: `1px solid ${skin.btnBorder}`,
+										borderRadius: isRounded ? 6 : 1
+									},
+									children: "ON"
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+									type: "button",
+									onClick: onToggleAutoEq,
+									title: "Auto-Equalizzatore per traccia",
+									className: "winamp-btn-classic font-winamp-pixel text-[7px] px-[5px] h-[14px] flex items-center justify-center cursor-pointer",
+									style: {
+										background: autoEq ? skin.btnActiveBg : skin.btnBg,
+										color: autoEq ? skin.btnActiveText : skin.btnText,
+										border: `1px solid ${skin.btnBorder}`,
+										borderRadius: isRounded ? 6 : 1
+									},
+									children: "AUTO"
+								})]
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+								className: "overflow-hidden shrink-0",
 								style: {
-									background: eqEnabled ? skin.btnActiveBg : skin.btnBg,
-									color: eqEnabled ? skin.btnActiveText : skin.btnText,
+									width: 112,
+									height: 18,
+									background: skin.eqGraphBg,
+									border: `1px solid ${skin.btnBorder}`,
+									borderRadius: isRounded ? 3 : 0
+								},
+								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("canvas", {
+									ref: graphCanvasRef,
+									width: 110,
+									height: 16,
+									className: "block"
+								})
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+								type: "button",
+								onClick: () => setPresetMenuOpen((v) => !v),
+								title: "Carica o salva preset Equalizzatore",
+								className: "winamp-btn-classic font-winamp-pixel text-[7px] px-[6px] h-[14px] flex items-center justify-center cursor-pointer shrink-0",
+								style: {
+									background: presetMenuOpen ? skin.btnActiveBg : skin.btnBg,
+									color: presetMenuOpen ? skin.btnActiveText : skin.btnText,
 									border: `1px solid ${skin.btnBorder}`,
 									borderRadius: isRounded ? 6 : 1
 								},
-								children: "ON"
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-								type: "button",
-								onClick: onToggleAutoEq,
-								title: "Auto-Equalizzatore per traccia",
-								className: "winamp-btn-classic font-winamp-pixel text-[7px] px-[5px] h-[14px] flex items-center justify-center cursor-pointer",
+								children: "PRESETS"
+							}),
+							presetMenuOpen && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								ref: presetMenuRef,
+								onPointerDown: (e) => e.stopPropagation(),
+								className: "absolute right-2 top-[22px] z-50 w-48 max-h-56 overflow-y-auto custom-scrollbar border shadow-2xl py-1 text-[11px] font-sans",
 								style: {
-									background: autoEq ? skin.btnActiveBg : skin.btnBg,
-									color: autoEq ? skin.btnActiveText : skin.btnText,
-									border: `1px solid ${skin.btnBorder}`,
-									borderRadius: isRounded ? 6 : 1
+									background: "#161c28",
+									borderColor: "#475569",
+									color: "#f1f5f9"
 								},
-								children: "AUTO"
-							})]
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-							className: "overflow-hidden shrink-0",
-							style: {
-								width: 112,
-								height: 18,
-								background: skin.eqGraphBg,
-								border: `1px solid ${skin.btnBorder}`,
-								borderRadius: isRounded ? 3 : 0
-							},
-							children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("canvas", {
-								ref: graphCanvasRef,
-								width: 110,
-								height: 16,
-								className: "block"
-							})
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-							type: "button",
-							onClick: () => setPresetMenuOpen((v) => !v),
-							title: "Carica o salva preset Equalizzatore",
-							className: "winamp-btn-classic font-winamp-pixel text-[7px] px-[6px] h-[14px] flex items-center justify-center cursor-pointer shrink-0",
-							style: {
-								background: presetMenuOpen ? skin.btnActiveBg : skin.btnBg,
-								color: presetMenuOpen ? skin.btnActiveText : skin.btnText,
-								border: `1px solid ${skin.btnBorder}`,
-								borderRadius: isRounded ? 6 : 1
-							},
-							children: "PRESETS"
-						}),
-						presetMenuOpen && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							ref: presetMenuRef,
-							onPointerDown: (e) => e.stopPropagation(),
-							className: "absolute right-2 top-[22px] z-50 w-48 max-h-56 overflow-y-auto custom-scrollbar border shadow-2xl py-1 text-[11px] font-sans",
-							style: {
-								background: "#161c28",
-								borderColor: "#475569",
-								color: "#f1f5f9"
-							},
-							children: [
-								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "px-2.5 py-1 flex items-center justify-between border-b border-slate-700/80",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-										className: "text-[10px] font-semibold text-slate-300",
-										children: "Preset EQ Winamp"
-									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+								children: [
+									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "px-2.5 py-1 flex items-center justify-between border-b border-slate-700/80",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+											className: "text-[10px] font-semibold text-slate-300",
+											children: "Preset EQ Winamp"
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+											type: "button",
+											onClick: () => {
+												onResetFlat();
+												setPresetMenuOpen(false);
+											},
+											className: "text-[10px] text-blue-400 hover:text-blue-300 cursor-pointer",
+											children: "Azzera (0 dB)"
+										})]
+									}),
+									presets.map((p) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
 										type: "button",
 										onClick: () => {
-											onResetFlat();
+											onSelectPreset(p);
 											setPresetMenuOpen(false);
 										},
-										className: "text-[10px] text-blue-400 hover:text-blue-300 cursor-pointer",
-										children: "Azzera (0 dB)"
-									})]
-								}),
-								presets.map((p) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-									type: "button",
-									onClick: () => {
-										onSelectPreset(p);
-										setPresetMenuOpen(false);
-									},
-									className: `w-full text-left px-2.5 py-1 flex items-center justify-between hover:bg-blue-600/80 cursor-pointer ${activePresetId === p.id ? "bg-blue-600/40 text-white font-medium" : "text-slate-200"}`,
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-										className: "truncate",
-										children: p.name
-									}), activePresetId === p.id && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-										className: "text-[10px]",
-										children: "✓"
-									})]
-								}, p.id)),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-									className: "border-t border-slate-700/80 mt-1 pt-1 px-2",
-									children: !showSaveInput ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-										type: "button",
-										onClick: () => setShowSaveInput(true),
-										className: "w-full text-left py-1 text-[10px] text-sky-400 hover:text-sky-300 cursor-pointer",
-										children: "+ Salva curva corrente come preset..."
-									}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", {
-										onSubmit: (e) => {
-											e.preventDefault();
-											const trimmed = savingName.trim();
-											if (trimmed) {
-												onSaveCustomPreset(trimmed);
-												setSavingName("");
-												setShowSaveInput(false);
-												setPresetMenuOpen(false);
-											}
-										},
-										className: "flex items-center gap-1 py-1",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-											type: "text",
-											value: savingName,
-											onChange: (e) => setSavingName(e.target.value),
-											placeholder: "Nome preset...",
-											autoFocus: true,
-											className: "flex-1 min-w-0 bg-slate-900 border border-slate-600 rounded px-1.5 py-0.5 text-[10px] text-white outline-none focus:border-blue-400"
-										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-											type: "submit",
-											className: "px-2 py-0.5 bg-blue-600 text-white rounded text-[10px] cursor-pointer",
-											children: "OK"
+										className: `w-full text-left px-2.5 py-1 flex items-center justify-between hover:bg-blue-600/80 cursor-pointer ${activePresetId === p.id ? "bg-blue-600/40 text-white font-medium" : "text-slate-200"}`,
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+											className: "truncate",
+											children: p.name
+										}), activePresetId === p.id && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+											className: "text-[10px]",
+											children: "✓"
 										})]
+									}, p.id)),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+										className: "border-t border-slate-700/80 mt-1 pt-1 px-2",
+										children: !showSaveInput ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+											type: "button",
+											onClick: () => setShowSaveInput(true),
+											className: "w-full text-left py-1 text-[10px] text-sky-400 hover:text-sky-300 cursor-pointer",
+											children: "+ Salva curva corrente come preset..."
+										}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("form", {
+											onSubmit: (e) => {
+												e.preventDefault();
+												const trimmed = savingName.trim();
+												if (trimmed) {
+													onSaveCustomPreset(trimmed);
+													setSavingName("");
+													setShowSaveInput(false);
+													setPresetMenuOpen(false);
+												}
+											},
+											className: "flex items-center gap-1 py-1",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+												type: "text",
+												value: savingName,
+												onChange: (e) => setSavingName(e.target.value),
+												placeholder: "Nome preset...",
+												autoFocus: true,
+												className: "flex-1 min-w-0 bg-slate-900 border border-slate-600 rounded px-1.5 py-0.5 text-[10px] text-white outline-none focus:border-blue-400"
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+												type: "submit",
+												className: "px-2 py-0.5 bg-blue-600 text-white rounded text-[10px] cursor-pointer",
+												children: "OK"
+											})]
+										})
 									})
-								})
-							]
-						})
-					]
-				}),
-				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "flex items-center justify-between px-[10px] pt-[2px]",
-					children: [
-						renderSlider(preamp, "PREAMP", onPreampChange, "preamp"),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "flex flex-col justify-between items-center h-[54px] px-[2px] font-winamp-mono text-[6.5px] leading-none shrink-0",
-							style: { color: skin.eqRulerText },
-							children: [
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "+12 db" }),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "+ 0 db" }),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "-12 db" })
-							]
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-							className: "flex items-center justify-between flex-1 pl-[2px]",
-							children: bands.map((db, idx) => renderSlider(db, `${EQ_BAND_LABELS[idx]}HZ`, (val) => onBandChange(idx, val), `band-${idx}`))
-						})
-					]
-				}),
-				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "flex items-center justify-between px-[7px] font-winamp-pixel text-[6.5px] leading-none",
-					style: {
-						height: 13,
-						background: skin.eqLabelBarBg,
-						color: skin.eqLabelText,
-						borderBottomLeftRadius: isRounded ? 7 : 0,
-						borderBottomRightRadius: isRounded ? 7 : 0
-					},
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-						className: "w-[38px]",
-						children: "PREAMP"
-					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-						className: "flex items-center justify-between flex-1 pl-[16px]",
-						children: EQ_BAND_LABELS.map((lbl) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-							className: "w-[16px] text-center",
-							children: lbl
-						}, lbl))
-					})]
-				})
-			]
-		})]
+								]
+							})
+						]
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "flex items-center justify-between px-[10px] pt-[2px]",
+						children: [
+							renderSlider(preamp, "PREAMP", onPreampChange, "preamp"),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "flex flex-col justify-between items-center h-[54px] px-[2px] font-winamp-mono text-[6.5px] leading-none shrink-0",
+								style: { color: skin.eqRulerText },
+								children: [
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "+12 db" }),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "+ 0 db" }),
+									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "-12 db" })
+								]
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+								className: "flex items-center justify-between flex-1 pl-[2px]",
+								children: bands.map((db, idx) => renderSlider(db, `${EQ_BAND_LABELS[idx]}HZ`, (val) => onBandChange(idx, val), `band-${idx}`))
+							})
+						]
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "flex items-center justify-between px-[7px] font-winamp-pixel text-[6.5px] leading-none",
+						style: {
+							height: 13,
+							background: skin.eqLabelBarBg,
+							color: skin.eqLabelText,
+							borderBottomLeftRadius: isRounded ? 7 : 0,
+							borderBottomRightRadius: isRounded ? 7 : 0
+						},
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+							className: "w-[38px]",
+							children: "PREAMP"
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+							className: "flex items-center justify-between flex-1 pl-[16px]",
+							children: EQ_BAND_LABELS.map((lbl) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+								className: "w-[16px] text-center",
+								children: lbl
+							}, lbl))
+						})]
+					})
+				]
+			})
+		]
 	});
 };
 // src/components/winamp/MainWindow.tsx
@@ -15024,719 +16152,737 @@ var MainWindow = ({ skin, engine, currentTrack, trackIndex, playState, currentTi
 			borderRadius: isRounded ? 8 : 1,
 			boxShadow: `${skin.chassisShadow}, inset 1px 1px 0 ${skin.chassisBorderInner}`
 		},
-		children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-			onPointerDown: onStartDrag,
-			onDoubleClick: onToggleShade,
-			className: "flex items-center justify-between px-1.5 cursor-grab active:cursor-grabbing relative touch-none",
-			style: {
-				height: 15,
-				background: skin.titlebarBg,
-				borderTopLeftRadius: isRounded ? 7 : 0,
-				borderTopRightRadius: isRounded ? 7 : 0,
-				borderBottom: `1px solid ${skin.chassisBorderOuter}`
-			},
-			children: [
-				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-					type: "button",
-					onPointerDown: (e) => e.stopPropagation(),
-					onClick: () => setSysMenuOpen((v) => !v),
-					title: "Menu Winamp",
-					className: "w-[10px] h-[10px] flex items-center justify-center text-[7px] font-bold shrink-0 cursor-pointer",
-					style: {
-						background: skin.titlebarBtnBg,
-						color: skin.titlebarBtnText,
-						border: `1px solid ${skin.chassisBorderOuter}`,
-						borderRadius: isRounded ? 2 : 0
-					},
-					children: "W"
-				}),
-				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "flex-1 mx-1.5 flex flex-col gap-[2px] opacity-75",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-						className: "h-[1px]",
-						style: { background: skin.titlebarLinesColor }
-					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-						className: "h-[1px]",
-						style: { background: skin.titlebarLinesColor }
-					})]
-				}),
-				shaded ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "flex items-center gap-1.5",
-					onPointerDown: (e) => e.stopPropagation(),
-					children: [
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-							className: "font-winamp-pixel text-[8px]",
-							style: { color: skin.lcdDigitColor },
-							children: [
-								timeRemainingMode ? "-" : "",
-								mins,
-								":",
-								secs
-							]
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-							onClick: onPrev,
-							className: "text-[8px] px-0.5 cursor-pointer",
-							style: { color: skin.titlebarText },
-							title: "Precedente",
-							children: "|<"
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-							onClick: onPlay,
-							className: "text-[8px] px-0.5 cursor-pointer",
-							style: { color: skin.titlebarText },
-							title: "Play",
-							children: ">"
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-							onClick: onPause,
-							className: "text-[8px] px-0.5 cursor-pointer",
-							style: { color: skin.titlebarText },
-							title: "Pausa",
-							children: "||"
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-							onClick: onStop,
-							className: "text-[8px] px-0.5 cursor-pointer",
-							style: { color: skin.titlebarText },
-							title: "Stop",
-							children: "■"
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-							onClick: onNext,
-							className: "text-[8px] px-0.5 cursor-pointer",
-							style: { color: skin.titlebarText },
-							title: "Successivo",
-							children: ">|"
-						})
-					]
-				}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-					className: "font-winamp-pixel text-[9px] tracking-[0.14em] font-bold shrink-0 leading-none",
-					style: {
-						color: skin.titlebarText,
-						textShadow: "0 1px 1px rgba(0,0,0,0.75)"
-					},
-					children: "WINAMP"
-				}),
-				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "flex-1 mx-1.5 flex flex-col gap-[2px] opacity-75",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-						className: "h-[1px]",
-						style: { background: skin.titlebarLinesColor }
-					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-						className: "h-[1px]",
-						style: { background: skin.titlebarLinesColor }
-					})]
-				}),
-				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "flex items-center gap-[2px] shrink-0",
-					onPointerDown: (e) => e.stopPropagation(),
-					children: [
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-							type: "button",
-							onClick: onToggleShade,
-							title: "Modalità Windowshade",
-							className: "w-[10px] h-[10px] flex items-center justify-center text-[7px] leading-none font-bold cursor-pointer",
-							style: {
-								background: skin.titlebarBtnBg,
-								color: skin.titlebarBtnText,
-								border: `1px solid ${skin.chassisBorderOuter}`,
-								borderRadius: isRounded ? 2 : 0
-							},
-							children: "_"
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-							type: "button",
-							onClick: onToggleDoubleSize,
-							title: "Doppia Dimensione (Ctrl+D)",
-							className: "w-[10px] h-[10px] flex items-center justify-center text-[7px] leading-none font-bold cursor-pointer",
-							style: {
-								background: skin.titlebarBtnBg,
-								color: skin.titlebarBtnText,
-								border: `1px solid ${skin.chassisBorderOuter}`,
-								borderRadius: isRounded ? 2 : 0
-							},
-							children: "▭"
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-							type: "button",
-							onClick: onStop,
-							title: "Ferma Riproduzione",
-							className: "w-[10px] h-[10px] flex items-center justify-center text-[7px] leading-none font-bold cursor-pointer",
-							style: {
-								background: skin.titlebarBtnBg,
-								color: skin.titlebarBtnText,
-								border: `1px solid ${skin.chassisBorderOuter}`,
-								borderRadius: isRounded ? 2 : 0
-							},
-							children: "×"
-						})
-					]
-				}),
-				sysMenuOpen && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					ref: sysMenuRef,
-					onPointerDown: (e) => e.stopPropagation(),
-					className: "absolute left-1 top-[15px] z-50 w-44 py-1 text-[10px] shadow-xl border font-sans",
-					style: {
-						background: "#1e2430",
-						borderColor: "#475569",
-						color: "#f1f5f9"
-					},
-					children: [
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-							onClick: () => {
-								setSysMenuOpen(false);
-								onOpenAbout();
-							},
-							className: "w-full text-left px-2.5 py-1 hover:bg-blue-600 cursor-pointer",
-							children: "Nullsoft Winamp..."
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "my-0.5 border-t border-slate-700" }),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-							onClick: () => {
-								setSysMenuOpen(false);
-								onEject();
-							},
-							className: "w-full text-left px-2.5 py-1 hover:bg-blue-600 cursor-pointer",
-							children: "Apri File Audio... (L)"
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-							onClick: () => {
-								setSysMenuOpen(false);
-								onOpenTrackInfo();
-							},
-							className: "w-full text-left px-2.5 py-1 hover:bg-blue-600 cursor-pointer",
-							children: "Info File / Tag ID3 (Alt+3)"
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "my-0.5 border-t border-slate-700" }),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-							onClick: () => {
-								setSysMenuOpen(false);
-								onToggleEq();
-							},
-							className: "w-full text-left px-2.5 py-1 hover:bg-blue-600 cursor-pointer flex justify-between",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Equalizzatore" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: showEq ? "✓" : "" })]
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-							onClick: () => {
-								setSysMenuOpen(false);
-								onTogglePl();
-							},
-							className: "w-full text-left px-2.5 py-1 hover:bg-blue-600 cursor-pointer flex justify-between",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Playlist Editor" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: showPl ? "✓" : "" })]
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-							onClick: () => {
-								setSysMenuOpen(false);
-								onToggleVis();
-							},
-							className: "w-full text-left px-2.5 py-1 hover:bg-blue-600 cursor-pointer flex justify-between",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Visualizzatore AVS" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: showVis ? "✓" : "" })]
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "my-0.5 border-t border-slate-700" }),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-							onClick: () => {
-								setSysMenuOpen(false);
-								onOpenOptions();
-							},
-							className: "w-full text-left px-2.5 py-1 hover:bg-blue-600 cursor-pointer",
-							children: "Seleziona Skin / Temi..."
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-							onClick: () => {
-								setSysMenuOpen(false);
-								onToggleDoubleSize();
-							},
-							className: "w-full text-left px-2.5 py-1 hover:bg-blue-600 cursor-pointer flex justify-between",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Doppia Dimensione" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: doubleSize ? "✓" : "" })]
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "my-0.5 border-t border-slate-700" }),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-							onClick: () => {
-								setSysMenuOpen(false);
-								onResetDefaults();
-							},
-							className: "w-full text-left px-2.5 py-1 hover:bg-red-600 text-red-300 hover:text-white cursor-pointer",
-							children: "Reimposta tutto"
-						})
-					]
-				})
-			]
-		}), !shaded && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-			className: "relative px-[6px] pt-[4px] pb-[4px] flex flex-col justify-between",
-			style: { height: 100 },
-			children: [
-				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "relative flex overflow-hidden",
-					style: {
-						height: 52,
-						background: skin.lcdBg,
-						border: `1px solid ${skin.lcdBorder}`,
-						borderRadius: isRounded ? 5 : 0,
-						boxShadow: "inset 1px 1px 4px rgba(0,0,0,0.72)"
-					},
-					children: [
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-							className: "flex flex-col items-center justify-between py-[2px] px-[2px] shrink-0",
-							style: {
-								width: 11,
-								borderRight: "1px solid rgba(255,255,255,0.08)"
-							},
-							children: [
-								{
-									key: "O",
-									title: "Opzioni e Skin",
-									active: false,
-									onClick: onOpenOptions
-								},
-								{
-									key: "A",
-									title: "Sempre in primo piano",
-									active: alwaysOnTop,
-									onClick: onToggleAlwaysOnTop
-								},
-								{
-									key: "I",
-									title: "Informazioni Brano / ID3",
-									active: false,
-									onClick: onOpenTrackInfo
-								},
-								{
-									key: "D",
-									title: "Doppia Dimensione",
-									active: doubleSize,
-									onClick: onToggleDoubleSize
-								},
-								{
-									key: "V",
-									title: "Visualizzatore AVS / Milkdrop",
-									active: showVis,
-									onClick: onToggleVis
-								}
-							].map((item) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-								type: "button",
-								onClick: item.onClick,
-								title: item.title,
-								className: "text-[6px] font-winamp-mono leading-none w-full text-center cursor-pointer hover:brightness-125",
-								style: {
-									color: item.active ? skin.lcdDigitColor : skin.lcdDimColor,
-									fontWeight: item.active ? 700 : 500
-								},
-								children: item.key
-							}, item.key))
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "flex flex-col justify-between px-1.5 py-1 shrink-0",
-							style: { width: 88 },
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "flex items-center justify-between",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "w-[11px] flex items-center justify-center",
-									title: playState,
-									children: [
-										playState === "playing" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-											className: "text-[8px] leading-none",
-											style: { color: skin.lcdDigitColor },
-											children: "▶"
-										}),
-										playState === "paused" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-											className: "text-[7px] leading-none font-bold",
-											style: { color: skin.lcdDigitColor },
-											children: "❚❚"
-										}),
-										playState === "stopped" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-											className: "text-[7px] leading-none",
-											style: { color: skin.lcdDimColor },
-											children: "■"
-										})
-									]
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-									type: "button",
-									onClick: () => setTimeRemainingMode((v) => !v),
-									title: "Clicca per alternare tempo trascorso / rimanente",
-									className: "font-winamp-pixel text-[14px] leading-none tracking-[0.04em] cursor-pointer",
-									style: {
-										color: skin.lcdDigitColor,
-										textShadow: `0 0 6px ${skin.lcdDigitGlow}`
-									},
-									children: [
-										timeRemainingMode ? "-" : "",
-										mins,
-										":",
-										secs
-									]
-								})]
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("canvas", {
-								ref: canvasRef,
-								width: 76,
-								height: 18,
-								onClick: onCycleVisualizerMode,
-								title: `Visualizzatore: ${visualizerMode.toUpperCase()} (clicca per cambiare)`,
-								className: "cursor-pointer block mt-0.5"
-							})]
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "flex-1 flex flex-col justify-between min-w-0",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "px-1.5 pt-[3px] pb-[1px]",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-									className: "font-winamp-pixel text-[8px] leading-[11px] whitespace-nowrap overflow-hidden tracking-[0.02em]",
-									style: { color: skin.lcdTextColor },
-									children: visibleTicker
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-									className: "flex items-center justify-between mt-[2px]",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "flex items-center gap-1.5 font-winamp-pixel text-[7px] leading-none",
-										children: [
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-												style: { color: skin.lcdDigitColor },
-												children: currentTrack?.bitrate ?? 128
-											}),
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-												style: {
-													color: skin.lcdTextColor,
-													opacity: .85
-												},
-												children: "KBPS"
-											}),
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-												style: { color: skin.lcdDigitColor },
-												children: currentTrack?.sampleRate ?? 44
-											}),
-											/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-												style: {
-													color: skin.lcdTextColor,
-													opacity: .85
-												},
-												children: "KHZ"
-											})
-										]
-									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "flex items-center gap-1 font-winamp-pixel text-[6.5px] leading-none",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-											className: "px-[2px] py-[1px]",
-											style: {
-												color: currentTrack?.channels === "MONO" ? skin.lcdBadgeActiveText : skin.lcdDimColor,
-												background: currentTrack?.channels === "MONO" ? skin.lcdBadgeActiveBg : "transparent"
-											},
-											children: "MONO"
-										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-											className: "px-[3px] py-[1px]",
-											style: {
-												color: (currentTrack?.channels ?? "STEREO") === "STEREO" ? skin.lcdBadgeActiveText : skin.lcdDimColor,
-												background: (currentTrack?.channels ?? "STEREO") === "STEREO" ? skin.lcdBadgeActiveBg : "transparent",
-												borderRadius: 1
-											},
-											children: "STEREO"
-										})]
-									})]
-								})]
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "flex items-center justify-between gap-1 px-1.5",
-								style: {
-									height: 20,
-									background: skin.chassisSecondaryBg,
-									borderTopLeftRadius: isRounded ? 10 : 0,
-									borderTop: `1px solid ${skin.chassisBorderInner}`,
-									borderLeft: `1px solid ${skin.chassisBorderInner}`
-								},
-								children: [
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										ref: volTrackRef,
-										onPointerDown: (e) => bindHorizontalSlider(e, volTrackRef.current, (r) => {
-											onVolumeChange(r);
-											onTickerMessage(`VOLUME: ${Math.round(r * 100)}%`);
-										}, () => onTickerMessage(null)),
-										title: `Volume: ${Math.round(volume * 100)}%`,
-										className: "relative flex-1 h-[6px] cursor-pointer flex items-center touch-none",
-										style: {
-											minWidth: 50,
-											background: skin.sliderTrackBg,
-											borderRadius: isRounded ? 3 : 0,
-											boxShadow: "inset 0 1px 2px rgba(0,0,0,0.75)"
-										},
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-											className: "h-full",
-											style: {
-												width: `${volume * 100}%`,
-												background: skin.sliderFillBg,
-												borderRadius: isRounded ? 3 : 0
-											}
-										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-											className: "absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-[12px] h-[9px]",
-											style: {
-												left: `${volume * 100}%`,
-												background: skin.sliderThumbBg,
-												border: `1px solid ${skin.sliderThumbBorder}`,
-												borderRadius: isRounded ? 4 : 1,
-												boxShadow: "0 1px 2px rgba(0,0,0,0.5)"
-											}
-										})]
-									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-										ref: balTrackRef,
-										onPointerDown: (e) => bindHorizontalSlider(e, balTrackRef.current, (r) => {
-											let bal = r * 2 - 1;
-											if (Math.abs(bal) < .08) bal = 0;
-											onBalanceChange(bal);
-											const pct = Math.round(Math.abs(bal) * 100);
-											onTickerMessage(bal === 0 ? "BALANCE: CENTER" : `BALANCE: ${pct}% ${bal < 0 ? "LEFT" : "RIGHT"}`);
-										}, () => onTickerMessage(null)),
-										onDoubleClick: () => {
-											onBalanceChange(0);
-											onTickerMessage("BALANCE: CENTER");
-											window.setTimeout(() => onTickerMessage(null), 900);
-										},
-										title: "Bilanciamento Stereo (doppio click = centro)",
-										className: "relative w-[34px] h-[6px] cursor-pointer flex items-center shrink-0 touch-none",
-										style: {
-											background: skin.sliderTrackBg,
-											borderRadius: isRounded ? 3 : 0,
-											boxShadow: "inset 0 1px 2px rgba(0,0,0,0.75)"
-										},
-										children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-											className: "absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-[10px] h-[9px]",
-											style: {
-												left: `${(balance + 1) / 2 * 100}%`,
-												background: skin.sliderThumbBg,
-												border: `1px solid ${skin.sliderThumbBorder}`,
-												borderRadius: isRounded ? 4 : 1,
-												boxShadow: "0 1px 2px rgba(0,0,0,0.5)"
-											}
-										})
-									}),
-									/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-										className: "flex items-center gap-[3px] shrink-0",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-											type: "button",
-											onClick: onToggleEq,
-											title: "Mostra/Nascondi Equalizzatore (Alt+G)",
-											className: "winamp-btn-classic font-winamp-pixel text-[7px] px-[4px] h-[13px] flex items-center justify-center cursor-pointer",
-											style: {
-												background: showEq ? skin.btnActiveBg : skin.btnBg,
-												color: showEq ? skin.btnActiveText : skin.btnText,
-												border: `1px solid ${skin.btnBorder}`,
-												borderRadius: isRounded ? 5 : 1
-											},
-											children: "EQ"
-										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-											type: "button",
-											onClick: onTogglePl,
-											title: "Mostra/Nascondi Playlist (Alt+E)",
-											className: "winamp-btn-classic font-winamp-pixel text-[7px] px-[4px] h-[13px] flex items-center justify-center cursor-pointer",
-											style: {
-												background: showPl ? skin.btnActiveBg : skin.btnBg,
-												color: showPl ? skin.btnActiveText : skin.btnText,
-												border: `1px solid ${skin.btnBorder}`,
-												borderRadius: isRounded ? 5 : 1
-											},
-											children: "PL"
-										})]
-									})
-								]
-							})]
-						})
-					]
-				}),
-				/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-					className: "px-[4px] my-[2px]",
-					children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						ref: seekTrackRef,
-						onPointerDown: (e) => bindHorizontalSlider(e, seekTrackRef.current, (r) => {
-							const sec = r * effectiveDuration;
-							setDraggingSeek(sec);
-							const c = formatClock(sec);
-							const t = formatClock(effectiveDuration);
-							onTickerMessage(`SEEK TO: ${c.mins}:${c.secs}/${t.mins}:${t.secs} (${Math.round(r * 100)}%)`);
-						}, (r) => {
-							const sec = r * effectiveDuration;
-							setDraggingSeek(null);
-							onSeek(sec);
-							onTickerMessage(null);
-						}),
-						title: "Posizione traccia (trascina per cercare)",
-						className: "relative w-full h-[7px] cursor-pointer flex items-center touch-none",
+		children: [
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				onPointerDown: onStartDrag,
+				onDoubleClick: onToggleShade,
+				className: "flex items-center justify-between px-1.5 cursor-grab active:cursor-grabbing relative touch-none",
+				style: {
+					height: 15,
+					background: skin.titlebarBg,
+					borderTopLeftRadius: isRounded ? 7 : 0,
+					borderTopRightRadius: isRounded ? 7 : 0,
+					borderBottom: `1px solid ${skin.chassisBorderOuter}`
+				},
+				children: [
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+						type: "button",
+						onPointerDown: (e) => e.stopPropagation(),
+						onClick: () => setSysMenuOpen((v) => !v),
+						title: "Menu Winamp",
+						className: "w-[10px] h-[10px] flex items-center justify-center text-[7px] font-bold shrink-0 cursor-pointer",
 						style: {
-							background: skin.sliderTrackBg,
-							borderRadius: isRounded ? 4 : 0,
-							boxShadow: "inset 0 1px 2px rgba(0,0,0,0.8)"
+							background: skin.titlebarBtnBg,
+							color: skin.titlebarBtnText,
+							border: `1px solid ${skin.chassisBorderOuter}`,
+							borderRadius: isRounded ? 2 : 0
 						},
+						children: "W"
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "flex-1 mx-1.5 flex flex-col gap-[2px] opacity-75",
 						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-							className: "h-full",
-							style: {
-								width: `${seekPercent * 100}%`,
-								background: skin.sliderFillBg,
-								borderRadius: isRounded ? 4 : 0,
-								opacity: .75
-							}
+							className: "h-[1px]",
+							style: { background: skin.titlebarLinesColor }
 						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-							className: "absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-[24px] h-[9px]",
-							style: {
-								left: `${Math.max(4.5, Math.min(95.5, seekPercent * 100))}%`,
-								background: skin.sliderThumbBg,
-								border: `1px solid ${skin.sliderThumbBorder}`,
-								borderRadius: isRounded ? 5 : 1,
-								boxShadow: "0 1px 2px rgba(0,0,0,0.65)"
-							}
+							className: "h-[1px]",
+							style: { background: skin.titlebarLinesColor }
 						})]
-					})
-				}),
-				/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "flex items-center justify-between gap-1",
-					style: { height: 26 },
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "flex items-center gap-[3px] pl-[2px]",
-						children: [[
-							{
-								label: "«",
-								title: "Brano Precedente (Z)",
-								onClick: onPrev,
-								active: false
-							},
-							{
-								label: "▶",
-								title: "Riproduci (X)",
-								onClick: onPlay,
-								active: playState === "playing"
-							},
-							{
-								label: "❚❚",
-								title: "Pausa (C)",
-								onClick: onPause,
-								active: playState === "paused"
-							},
-							{
-								label: "■",
-								title: "Stop (V)",
-								onClick: onStop,
-								active: false
-							},
-							{
-								label: "»",
-								title: "Brano Successivo (B)",
-								onClick: onNext,
-								active: false
-							}
-						].map((btn) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-							type: "button",
-							onClick: btn.onClick,
-							title: btn.title,
-							className: "winamp-btn-classic flex items-center justify-center cursor-pointer text-[9px] font-bold",
-							style: {
-								width: isRounded ? 20 : 21,
-								height: isRounded ? 20 : 18,
-								borderRadius: isRounded ? "9999px" : isWin98 ? 0 : 2,
-								background: btn.active ? skin.btnActiveBg : skin.btnBg,
-								color: btn.active ? skin.btnActiveText : skin.btnText,
-								border: `1px solid ${skin.btnBorder}`,
-								boxShadow: isWin98 ? "inset 1px 1px 0 #fff, inset -1px -1px 0 #404040" : "0 1px 2px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.6)"
-							},
-							children: btn.label
-						}, btn.title)), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-							type: "button",
-							onClick: onEject,
-							title: "Apri File Audio dal Computer (L)",
-							className: "winamp-btn-classic flex items-center justify-center cursor-pointer text-[9px] font-bold ml-[4px]",
-							style: {
-								width: isRounded ? 19 : 21,
-								height: isRounded ? 19 : 18,
-								borderRadius: isRounded ? "9999px" : isWin98 ? 0 : 2,
-								background: skin.btnBg,
-								color: skin.btnText,
-								border: `1px solid ${skin.btnBorder}`,
-								boxShadow: isWin98 ? "inset 1px 1px 0 #fff, inset -1px -1px 0 #404040" : "0 1px 2px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.6)"
-							},
-							children: "⏏"
-						})]
-					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "flex items-center gap-1.5 pl-2.5 pr-1.5 h-[24px]",
-						style: {
-							background: skin.chassisSecondaryBg,
-							borderTopLeftRadius: isRounded ? 14 : 2,
-							borderBottomRightRadius: isRounded ? 6 : 0,
-							borderTop: `1px solid ${skin.chassisBorderInner}`,
-							borderLeft: `1px solid ${skin.chassisBorderInner}`
-						},
+					}),
+					shaded ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "flex items-center gap-1.5",
+						onPointerDown: (e) => e.stopPropagation(),
 						children: [
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-								type: "button",
-								onClick: onToggleShuffle,
-								title: "Riproduzione Casuale / Shuffle (S)",
-								className: "winamp-btn-classic flex items-center gap-1 cursor-pointer",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-									className: "font-winamp-pixel text-[6.5px] px-[4px] h-[16px] flex items-center justify-center font-bold",
-									style: {
-										background: shuffle ? skin.btnActiveBg : skin.btnBg,
-										color: shuffle ? skin.btnActiveText : skin.btnText,
-										border: `1px solid ${skin.btnBorder}`,
-										borderRadius: isRounded ? 8 : 1
-									},
-									children: "123"
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-									className: "w-[5px] h-[5px] rounded-full",
-									style: {
-										background: shuffle ? skin.ledOnColor : skin.ledOffColor,
-										boxShadow: shuffle ? `0 0 5px ${skin.ledOnGlow}` : "inset 0 1px 1px rgba(0,0,0,0.6)"
-									}
-								})]
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
+								className: "font-winamp-pixel text-[8px]",
+								style: { color: skin.lcdDigitColor },
+								children: [
+									timeRemainingMode ? "-" : "",
+									mins,
+									":",
+									secs
+								]
 							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+								onClick: onPrev,
+								className: "text-[8px] px-0.5 cursor-pointer",
+								style: { color: skin.titlebarText },
+								title: "Precedente",
+								children: "|<"
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+								onClick: onPlay,
+								className: "text-[8px] px-0.5 cursor-pointer",
+								style: { color: skin.titlebarText },
+								title: "Play",
+								children: ">"
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+								onClick: onPause,
+								className: "text-[8px] px-0.5 cursor-pointer",
+								style: { color: skin.titlebarText },
+								title: "Pausa",
+								children: "||"
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+								onClick: onStop,
+								className: "text-[8px] px-0.5 cursor-pointer",
+								style: { color: skin.titlebarText },
+								title: "Stop",
+								children: "■"
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+								onClick: onNext,
+								className: "text-[8px] px-0.5 cursor-pointer",
+								style: { color: skin.titlebarText },
+								title: "Successivo",
+								children: ">|"
+							})
+						]
+					}) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+						className: "font-winamp-pixel text-[9px] tracking-[0.12em] font-bold shrink-0 leading-none",
+						style: {
+							color: skin.titlebarText,
+							textShadow: "0 1px 1px rgba(0,0,0,0.75)"
+						},
+						children: skin.titlebarLabel ?? "WINAMP"
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "flex-1 mx-1.5 flex flex-col gap-[2px] opacity-75",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+							className: "h-[1px]",
+							style: { background: skin.titlebarLinesColor }
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+							className: "h-[1px]",
+							style: { background: skin.titlebarLinesColor }
+						})]
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "flex items-center gap-[2px] shrink-0",
+						onPointerDown: (e) => e.stopPropagation(),
+						children: [
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 								type: "button",
-								onClick: onToggleRepeat,
-								title: "Ripeti Playlist / Repeat (R)",
-								className: "winamp-btn-classic flex items-center gap-1 cursor-pointer",
-								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-									className: "text-[9px] w-[16px] h-[16px] flex items-center justify-center font-bold",
-									style: {
-										background: repeat ? skin.btnActiveBg : skin.btnBg,
-										color: repeat ? skin.btnActiveText : skin.btnText,
-										border: `1px solid ${skin.btnBorder}`,
-										borderRadius: isRounded ? 8 : 1
-									},
-									children: "↻"
-								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
-									className: "w-[5px] h-[5px] rounded-full",
-									style: {
-										background: repeat ? skin.ledOnColor : skin.ledOffColor,
-										boxShadow: repeat ? `0 0 5px ${skin.ledOnGlow}` : "inset 0 1px 1px rgba(0,0,0,0.6)"
-									}
-								})]
+								onClick: onToggleShade,
+								title: "Modalità Windowshade",
+								className: "w-[10px] h-[10px] flex items-center justify-center text-[7px] leading-none font-bold cursor-pointer",
+								style: {
+									background: skin.titlebarBtnBg,
+									color: skin.titlebarBtnText,
+									border: `1px solid ${skin.chassisBorderOuter}`,
+									borderRadius: isRounded ? 2 : 0
+								},
+								children: "_"
 							}),
 							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 								type: "button",
-								onClick: onOpenAbout,
-								title: "Informazioni su Winamp & Scorciatoie Tastiera",
-								className: "cursor-pointer hover:scale-110 transition-transform ml-0.5 flex items-center",
-								children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("svg", {
-									width: "14",
-									height: "16",
-									viewBox: "0 0 16 18",
-									fill: "none",
-									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", {
-										d: "M9.5 1L2 10H7.5L5.5 17L14 7.5H8.5L9.5 1Z",
-										fill: `url(#bolt-${skin.id})`,
-										stroke: "#331a00",
-										strokeWidth: "0.9",
-										strokeLinejoin: "round"
-									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("defs", { children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("linearGradient", {
-										id: `bolt-${skin.id}`,
-										x1: "2",
-										y1: "1",
-										x2: "14",
-										y2: "17",
-										gradientUnits: "userSpaceOnUse",
-										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("stop", { stopColor: skin.boltSecondary }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("stop", {
-											offset: "1",
-											stopColor: skin.boltPrimary
-										})]
-									}) })]
-								})
+								onClick: onToggleDoubleSize,
+								title: "Doppia Dimensione (Ctrl+D)",
+								className: "w-[10px] h-[10px] flex items-center justify-center text-[7px] leading-none font-bold cursor-pointer",
+								style: {
+									background: skin.titlebarBtnBg,
+									color: skin.titlebarBtnText,
+									border: `1px solid ${skin.chassisBorderOuter}`,
+									borderRadius: isRounded ? 2 : 0
+								},
+								children: "▭"
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+								type: "button",
+								onClick: onStop,
+								title: "Ferma Riproduzione",
+								className: "w-[10px] h-[10px] flex items-center justify-center text-[7px] leading-none font-bold cursor-pointer",
+								style: {
+									background: skin.titlebarBtnBg,
+									color: skin.titlebarBtnText,
+									border: `1px solid ${skin.chassisBorderOuter}`,
+									borderRadius: isRounded ? 2 : 0
+								},
+								children: "×"
 							})
 						]
-					})]
-				})
-			]
-		})]
+					}),
+					sysMenuOpen && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						ref: sysMenuRef,
+						onPointerDown: (e) => e.stopPropagation(),
+						className: "absolute left-1 top-[15px] z-50 w-44 py-1 text-[10px] shadow-xl border font-sans",
+						style: {
+							background: "#1e2430",
+							borderColor: "#475569",
+							color: "#f1f5f9"
+						},
+						children: [
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+								onClick: () => {
+									setSysMenuOpen(false);
+									onOpenAbout();
+								},
+								className: "w-full text-left px-2.5 py-1 hover:bg-blue-600 cursor-pointer",
+								children: "Nullsoft Winamp..."
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "my-0.5 border-t border-slate-700" }),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+								onClick: () => {
+									setSysMenuOpen(false);
+									onEject();
+								},
+								className: "w-full text-left px-2.5 py-1 hover:bg-blue-600 cursor-pointer",
+								children: "Apri File Audio... (L)"
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+								onClick: () => {
+									setSysMenuOpen(false);
+									onOpenTrackInfo();
+								},
+								className: "w-full text-left px-2.5 py-1 hover:bg-blue-600 cursor-pointer",
+								children: "Info File / Tag ID3 (Alt+3)"
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "my-0.5 border-t border-slate-700" }),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+								onClick: () => {
+									setSysMenuOpen(false);
+									onToggleEq();
+								},
+								className: "w-full text-left px-2.5 py-1 hover:bg-blue-600 cursor-pointer flex justify-between",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Equalizzatore" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: showEq ? "✓" : "" })]
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+								onClick: () => {
+									setSysMenuOpen(false);
+									onTogglePl();
+								},
+								className: "w-full text-left px-2.5 py-1 hover:bg-blue-600 cursor-pointer flex justify-between",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Playlist Editor" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: showPl ? "✓" : "" })]
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+								onClick: () => {
+									setSysMenuOpen(false);
+									onToggleVis();
+								},
+								className: "w-full text-left px-2.5 py-1 hover:bg-blue-600 cursor-pointer flex justify-between",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Visualizzatore AVS" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: showVis ? "✓" : "" })]
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "my-0.5 border-t border-slate-700" }),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+								onClick: () => {
+									setSysMenuOpen(false);
+									onOpenOptions();
+								},
+								className: "w-full text-left px-2.5 py-1 hover:bg-blue-600 cursor-pointer",
+								children: "Seleziona Skin / Temi..."
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+								onClick: () => {
+									setSysMenuOpen(false);
+									onToggleDoubleSize();
+								},
+								className: "w-full text-left px-2.5 py-1 hover:bg-blue-600 cursor-pointer flex justify-between",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: "Doppia Dimensione" }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: doubleSize ? "✓" : "" })]
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", { className: "my-0.5 border-t border-slate-700" }),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+								onClick: () => {
+									setSysMenuOpen(false);
+									onResetDefaults();
+								},
+								className: "w-full text-left px-2.5 py-1 hover:bg-red-600 text-red-300 hover:text-white cursor-pointer",
+								children: "Reimposta tutto"
+							})
+						]
+					})
+				]
+			}),
+			!shaded && skin.artBgImage && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+				"aria-hidden": "true",
+				className: "pointer-events-none absolute inset-x-0 bottom-0 z-0 overflow-hidden",
+				style: {
+					top: 15,
+					backgroundImage: `url(${skin.artBgImage})`,
+					backgroundSize: "275px 348px",
+					backgroundPosition: "0 -15px",
+					backgroundRepeat: "no-repeat",
+					opacity: skin.artBgOpacity ?? .25,
+					imageRendering: "pixelated",
+					borderBottomLeftRadius: isRounded ? 7 : 0,
+					borderBottomRightRadius: isRounded ? 7 : 0
+				}
+			}),
+			!shaded && /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+				className: "relative z-10 px-[6px] pt-[4px] pb-[4px] flex flex-col justify-between",
+				style: { height: 100 },
+				children: [
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "relative flex overflow-hidden",
+						style: {
+							height: 52,
+							background: skin.lcdBg,
+							border: `1px solid ${skin.lcdBorder}`,
+							borderRadius: isRounded ? 5 : 0,
+							boxShadow: "inset 1px 1px 4px rgba(0,0,0,0.72)"
+						},
+						children: [
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+								className: "flex flex-col items-center justify-between py-[2px] px-[2px] shrink-0",
+								style: {
+									width: 11,
+									borderRight: "1px solid rgba(255,255,255,0.08)"
+								},
+								children: [
+									{
+										key: "O",
+										title: "Opzioni e Skin",
+										active: false,
+										onClick: onOpenOptions
+									},
+									{
+										key: "A",
+										title: "Sempre in primo piano",
+										active: alwaysOnTop,
+										onClick: onToggleAlwaysOnTop
+									},
+									{
+										key: "I",
+										title: "Informazioni Brano / ID3",
+										active: false,
+										onClick: onOpenTrackInfo
+									},
+									{
+										key: "D",
+										title: "Doppia Dimensione",
+										active: doubleSize,
+										onClick: onToggleDoubleSize
+									},
+									{
+										key: "V",
+										title: "Visualizzatore AVS / Milkdrop",
+										active: showVis,
+										onClick: onToggleVis
+									}
+								].map((item) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+									type: "button",
+									onClick: item.onClick,
+									title: item.title,
+									className: "text-[6px] font-winamp-mono leading-none w-full text-center cursor-pointer hover:brightness-125",
+									style: {
+										color: item.active ? skin.lcdDigitColor : skin.lcdDimColor,
+										fontWeight: item.active ? 700 : 500
+									},
+									children: item.key
+								}, item.key))
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "flex flex-col justify-between px-1.5 py-1 shrink-0",
+								style: { width: 88 },
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "flex items-center justify-between",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "w-[11px] flex items-center justify-center",
+										title: playState,
+										children: [
+											playState === "playing" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												className: "text-[8px] leading-none",
+												style: { color: skin.lcdDigitColor },
+												children: "▶"
+											}),
+											playState === "paused" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												className: "text-[7px] leading-none font-bold",
+												style: { color: skin.lcdDigitColor },
+												children: "❚❚"
+											}),
+											playState === "stopped" && /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												className: "text-[7px] leading-none",
+												style: { color: skin.lcdDimColor },
+												children: "■"
+											})
+										]
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+										type: "button",
+										onClick: () => setTimeRemainingMode((v) => !v),
+										title: "Clicca per alternare tempo trascorso / rimanente",
+										className: "font-winamp-pixel text-[14px] leading-none tracking-[0.04em] cursor-pointer",
+										style: {
+											color: skin.lcdDigitColor,
+											textShadow: `0 0 6px ${skin.lcdDigitGlow}`
+										},
+										children: [
+											timeRemainingMode ? "-" : "",
+											mins,
+											":",
+											secs
+										]
+									})]
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("canvas", {
+									ref: canvasRef,
+									width: 76,
+									height: 18,
+									onClick: onCycleVisualizerMode,
+									title: `Visualizzatore: ${visualizerMode.toUpperCase()} (clicca per cambiare)`,
+									className: "cursor-pointer block mt-0.5"
+								})]
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+								className: "flex-1 flex flex-col justify-between min-w-0",
+								children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "px-1.5 pt-[3px] pb-[1px]",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+										className: "font-winamp-pixel text-[8px] leading-[11px] whitespace-nowrap overflow-hidden tracking-[0.02em]",
+										style: { color: skin.lcdTextColor },
+										children: visibleTicker
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+										className: "flex items-center justify-between mt-[2px]",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "flex items-center gap-1.5 font-winamp-pixel text-[7px] leading-none",
+											children: [
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+													style: { color: skin.lcdDigitColor },
+													children: currentTrack?.bitrate ?? 128
+												}),
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+													style: {
+														color: skin.lcdTextColor,
+														opacity: .85
+													},
+													children: "KBPS"
+												}),
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+													style: { color: skin.lcdDigitColor },
+													children: currentTrack?.sampleRate ?? 44
+												}),
+												/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+													style: {
+														color: skin.lcdTextColor,
+														opacity: .85
+													},
+													children: "KHZ"
+												})
+											]
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "flex items-center gap-1 font-winamp-pixel text-[6.5px] leading-none",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												className: "px-[2px] py-[1px]",
+												style: {
+													color: currentTrack?.channels === "MONO" ? skin.lcdBadgeActiveText : skin.lcdDimColor,
+													background: currentTrack?.channels === "MONO" ? skin.lcdBadgeActiveBg : "transparent"
+												},
+												children: "MONO"
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+												className: "px-[3px] py-[1px]",
+												style: {
+													color: (currentTrack?.channels ?? "STEREO") === "STEREO" ? skin.lcdBadgeActiveText : skin.lcdDimColor,
+													background: (currentTrack?.channels ?? "STEREO") === "STEREO" ? skin.lcdBadgeActiveBg : "transparent",
+													borderRadius: 1
+												},
+												children: "STEREO"
+											})]
+										})]
+									})]
+								}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+									className: "flex items-center justify-between gap-1 px-1.5",
+									style: {
+										height: 20,
+										background: skin.chassisSecondaryBg,
+										borderTopLeftRadius: isRounded ? 10 : 0,
+										borderTop: `1px solid ${skin.chassisBorderInner}`,
+										borderLeft: `1px solid ${skin.chassisBorderInner}`
+									},
+									children: [
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											ref: volTrackRef,
+											onPointerDown: (e) => bindHorizontalSlider(e, volTrackRef.current, (r) => {
+												onVolumeChange(r);
+												onTickerMessage(`VOLUME: ${Math.round(r * 100)}%`);
+											}, () => onTickerMessage(null)),
+											title: `Volume: ${Math.round(volume * 100)}%`,
+											className: "relative flex-1 h-[6px] cursor-pointer flex items-center touch-none",
+											style: {
+												minWidth: 50,
+												background: skin.sliderTrackBg,
+												borderRadius: isRounded ? 3 : 0,
+												boxShadow: "inset 0 1px 2px rgba(0,0,0,0.75)"
+											},
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+												className: "h-full",
+												style: {
+													width: `${volume * 100}%`,
+													background: skin.sliderFillBg,
+													borderRadius: isRounded ? 3 : 0
+												}
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+												className: "absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-[12px] h-[9px]",
+												style: {
+													left: `${volume * 100}%`,
+													background: skin.sliderThumbBg,
+													border: `1px solid ${skin.sliderThumbBorder}`,
+													borderRadius: isRounded ? 4 : 1,
+													boxShadow: "0 1px 2px rgba(0,0,0,0.5)"
+												}
+											})]
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+											ref: balTrackRef,
+											onPointerDown: (e) => bindHorizontalSlider(e, balTrackRef.current, (r) => {
+												let bal = r * 2 - 1;
+												if (Math.abs(bal) < .08) bal = 0;
+												onBalanceChange(bal);
+												const pct = Math.round(Math.abs(bal) * 100);
+												onTickerMessage(bal === 0 ? "BALANCE: CENTER" : `BALANCE: ${pct}% ${bal < 0 ? "LEFT" : "RIGHT"}`);
+											}, () => onTickerMessage(null)),
+											onDoubleClick: () => {
+												onBalanceChange(0);
+												onTickerMessage("BALANCE: CENTER");
+												window.setTimeout(() => onTickerMessage(null), 900);
+											},
+											title: "Bilanciamento Stereo (doppio click = centro)",
+											className: "relative w-[34px] h-[6px] cursor-pointer flex items-center shrink-0 touch-none",
+											style: {
+												background: skin.sliderTrackBg,
+												borderRadius: isRounded ? 3 : 0,
+												boxShadow: "inset 0 1px 2px rgba(0,0,0,0.75)"
+											},
+											children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+												className: "absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-[10px] h-[9px]",
+												style: {
+													left: `${(balance + 1) / 2 * 100}%`,
+													background: skin.sliderThumbBg,
+													border: `1px solid ${skin.sliderThumbBorder}`,
+													borderRadius: isRounded ? 4 : 1,
+													boxShadow: "0 1px 2px rgba(0,0,0,0.5)"
+												}
+											})
+										}),
+										/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+											className: "flex items-center gap-[3px] shrink-0",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+												type: "button",
+												onClick: onToggleEq,
+												title: "Mostra/Nascondi Equalizzatore (Alt+G)",
+												className: "winamp-btn-classic font-winamp-pixel text-[7px] px-[4px] h-[13px] flex items-center justify-center cursor-pointer",
+												style: {
+													background: showEq ? skin.btnActiveBg : skin.btnBg,
+													color: showEq ? skin.btnActiveText : skin.btnText,
+													border: `1px solid ${skin.btnBorder}`,
+													borderRadius: isRounded ? 5 : 1
+												},
+												children: "EQ"
+											}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+												type: "button",
+												onClick: onTogglePl,
+												title: "Mostra/Nascondi Playlist (Alt+E)",
+												className: "winamp-btn-classic font-winamp-pixel text-[7px] px-[4px] h-[13px] flex items-center justify-center cursor-pointer",
+												style: {
+													background: showPl ? skin.btnActiveBg : skin.btnBg,
+													color: showPl ? skin.btnActiveText : skin.btnText,
+													border: `1px solid ${skin.btnBorder}`,
+													borderRadius: isRounded ? 5 : 1
+												},
+												children: "PL"
+											})]
+										})
+									]
+								})]
+							})
+						]
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+						className: "px-[4px] my-[2px]",
+						children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							ref: seekTrackRef,
+							onPointerDown: (e) => bindHorizontalSlider(e, seekTrackRef.current, (r) => {
+								const sec = r * effectiveDuration;
+								setDraggingSeek(sec);
+								const c = formatClock(sec);
+								const t = formatClock(effectiveDuration);
+								onTickerMessage(`SEEK TO: ${c.mins}:${c.secs}/${t.mins}:${t.secs} (${Math.round(r * 100)}%)`);
+							}, (r) => {
+								const sec = r * effectiveDuration;
+								setDraggingSeek(null);
+								onSeek(sec);
+								onTickerMessage(null);
+							}),
+							title: "Posizione traccia (trascina per cercare)",
+							className: "relative w-full h-[7px] cursor-pointer flex items-center touch-none",
+							style: {
+								background: skin.sliderTrackBg,
+								borderRadius: isRounded ? 4 : 0,
+								boxShadow: "inset 0 1px 2px rgba(0,0,0,0.8)"
+							},
+							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+								className: "h-full",
+								style: {
+									width: `${seekPercent * 100}%`,
+									background: skin.sliderFillBg,
+									borderRadius: isRounded ? 4 : 0,
+									opacity: .75
+								}
+							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+								className: "absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-[24px] h-[9px]",
+								style: {
+									left: `${Math.max(4.5, Math.min(95.5, seekPercent * 100))}%`,
+									background: skin.sliderThumbBg,
+									border: `1px solid ${skin.sliderThumbBorder}`,
+									borderRadius: isRounded ? 5 : 1,
+									boxShadow: "0 1px 2px rgba(0,0,0,0.65)"
+								}
+							})]
+						})
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "flex items-center justify-between gap-1",
+						style: { height: 26 },
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "flex items-center gap-[3px] pl-[2px]",
+							children: [[
+								{
+									label: "«",
+									title: "Brano Precedente (Z)",
+									onClick: onPrev,
+									active: false
+								},
+								{
+									label: "▶",
+									title: "Riproduci (X)",
+									onClick: onPlay,
+									active: playState === "playing"
+								},
+								{
+									label: "❚❚",
+									title: "Pausa (C)",
+									onClick: onPause,
+									active: playState === "paused"
+								},
+								{
+									label: "■",
+									title: "Stop (V)",
+									onClick: onStop,
+									active: false
+								},
+								{
+									label: "»",
+									title: "Brano Successivo (B)",
+									onClick: onNext,
+									active: false
+								}
+							].map((btn) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+								type: "button",
+								onClick: btn.onClick,
+								title: btn.title,
+								className: "winamp-btn-classic flex items-center justify-center cursor-pointer text-[9px] font-bold",
+								style: {
+									width: isRounded ? 20 : 21,
+									height: isRounded ? 20 : 18,
+									borderRadius: isRounded ? "9999px" : isWin98 ? 0 : 2,
+									background: btn.active ? skin.btnActiveBg : skin.btnBg,
+									color: btn.active ? skin.btnActiveText : skin.btnText,
+									border: `1px solid ${skin.btnBorder}`,
+									boxShadow: isWin98 ? "inset 1px 1px 0 #fff, inset -1px -1px 0 #404040" : "0 1px 2px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.6)"
+								},
+								children: btn.label
+							}, btn.title)), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+								type: "button",
+								onClick: onEject,
+								title: "Apri File Audio dal Computer (L)",
+								className: "winamp-btn-classic flex items-center justify-center cursor-pointer text-[9px] font-bold ml-[4px]",
+								style: {
+									width: isRounded ? 19 : 21,
+									height: isRounded ? 19 : 18,
+									borderRadius: isRounded ? "9999px" : isWin98 ? 0 : 2,
+									background: skin.btnBg,
+									color: skin.btnText,
+									border: `1px solid ${skin.btnBorder}`,
+									boxShadow: isWin98 ? "inset 1px 1px 0 #fff, inset -1px -1px 0 #404040" : "0 1px 2px rgba(0,0,0,0.45), inset 0 1px 0 rgba(255,255,255,0.6)"
+								},
+								children: "⏏"
+							})]
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "flex items-center gap-1.5 pl-2.5 pr-1.5 h-[24px]",
+							style: {
+								background: skin.chassisSecondaryBg,
+								borderTopLeftRadius: isRounded ? 14 : 2,
+								borderBottomRightRadius: isRounded ? 6 : 0,
+								borderTop: `1px solid ${skin.chassisBorderInner}`,
+								borderLeft: `1px solid ${skin.chassisBorderInner}`
+							},
+							children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+									type: "button",
+									onClick: onToggleShuffle,
+									title: "Riproduzione Casuale / Shuffle (S)",
+									className: "winamp-btn-classic flex items-center gap-1 cursor-pointer",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										className: "font-winamp-pixel text-[6.5px] px-[4px] h-[16px] flex items-center justify-center font-bold",
+										style: {
+											background: shuffle ? skin.btnActiveBg : skin.btnBg,
+											color: shuffle ? skin.btnActiveText : skin.btnText,
+											border: `1px solid ${skin.btnBorder}`,
+											borderRadius: isRounded ? 8 : 1
+										},
+										children: "123"
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										className: "w-[5px] h-[5px] rounded-full",
+										style: {
+											background: shuffle ? skin.ledOnColor : skin.ledOffColor,
+											boxShadow: shuffle ? `0 0 5px ${skin.ledOnGlow}` : "inset 0 1px 1px rgba(0,0,0,0.6)"
+										}
+									})]
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+									type: "button",
+									onClick: onToggleRepeat,
+									title: "Ripeti Playlist / Repeat (R)",
+									className: "winamp-btn-classic flex items-center gap-1 cursor-pointer",
+									children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										className: "text-[9px] w-[16px] h-[16px] flex items-center justify-center font-bold",
+										style: {
+											background: repeat ? skin.btnActiveBg : skin.btnBg,
+											color: repeat ? skin.btnActiveText : skin.btnText,
+											border: `1px solid ${skin.btnBorder}`,
+											borderRadius: isRounded ? 8 : 1
+										},
+										children: "↻"
+									}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+										className: "w-[5px] h-[5px] rounded-full",
+										style: {
+											background: repeat ? skin.ledOnColor : skin.ledOffColor,
+											boxShadow: repeat ? `0 0 5px ${skin.ledOnGlow}` : "inset 0 1px 1px rgba(0,0,0,0.6)"
+										}
+									})]
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+									type: "button",
+									onClick: onOpenAbout,
+									title: "Informazioni su Winamp & Scorciatoie Tastiera",
+									className: "cursor-pointer hover:scale-110 transition-transform ml-0.5 flex items-center",
+									children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("svg", {
+										width: "14",
+										height: "16",
+										viewBox: "0 0 16 18",
+										fill: "none",
+										children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("path", {
+											d: "M9.5 1L2 10H7.5L5.5 17L14 7.5H8.5L9.5 1Z",
+											fill: `url(#bolt-${skin.id})`,
+											stroke: "#331a00",
+											strokeWidth: "0.9",
+											strokeLinejoin: "round"
+										}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("defs", { children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("linearGradient", {
+											id: `bolt-${skin.id}`,
+											x1: "2",
+											y1: "1",
+											x2: "14",
+											y2: "17",
+											gradientUnits: "userSpaceOnUse",
+											children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("stop", { stopColor: skin.boltSecondary }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("stop", {
+												offset: "1",
+												stopColor: skin.boltPrimary
+											})]
+										}) })]
+									})
+								})
+							]
+						})]
+					})
+				]
+			})
+		]
 	});
 };
 // src/components/winamp/PlaylistWindow.tsx
