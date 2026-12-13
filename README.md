@@ -1,5 +1,8 @@
 # Winamp Online — Web & Android App
 
+
+Direct Download: https://github.com/mrrearm/Winamp/releases/download/Winamp/Winamp.apk
+
 Player audio ispirato a Winamp 2.x Classic con 10 skin storiche, equalizzatore grafico a 10 bande, playlist `.M3U` con import/export, libreria locale persistente e visualizzatore audio.
 
 **Un'idea di Ray D — [www.mrrearm.it](https://www.mrrearm.it)**
