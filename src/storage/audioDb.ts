@@ -246,6 +246,7 @@ export async function hydrateTracksFromDb(
       }
       hydrated.push({
         ...item,
+        ...rec.track,
         id: rec.id,
         url: blobUrl,
       });
@@ -339,6 +340,46 @@ export async function deleteSavedPlaylist(id: string): Promise<void> {
     await new Promise<void>((resolve, reject) => {
       const tx = db.transaction(STORE_PLAYLISTS, 'readwrite');
       tx.objectStore(STORE_PLAYLISTS).delete(id);
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error);
+    });
+  } catch {
+    // Ignore
+  }
+}
+
+/** Propagate edited ID3 tags into every saved playlist that contains this track (by ID or filename) */
+export async function syncTrackMetaAcrossSavedPlaylists(updated: Track): Promise<void> {
+  try {
+    const playlists = await getAllSavedPlaylists();
+    const targetFileLower = (updated.fileName || '').toLowerCase();
+    const db = await openDb();
+    await new Promise<void>((resolve, reject) => {
+      const tx = db.transaction(STORE_PLAYLISTS, 'readwrite');
+      const store = tx.objectStore(STORE_PLAYLISTS);
+      for (const pl of playlists) {
+        let changed = false;
+        const nextTracks = pl.tracks.map((t) => {
+          const sameId = t.id === updated.id;
+          const sameFile =
+            Boolean(targetFileLower) &&
+            Boolean(t.fileName) &&
+            t.fileName!.toLowerCase() === targetFileLower;
+          if (!sameId && !sameFile) return t;
+          changed = true;
+          return {
+            ...t,
+            title: updated.title,
+            artist: updated.artist,
+            album: updated.album,
+            year: updated.year,
+            genre: updated.genre,
+          };
+        });
+        if (changed) {
+          store.put({ ...pl, tracks: nextTracks, updatedAt: Date.now() });
+        }
+      }
       tx.oncomplete = () => resolve();
       tx.onerror = () => reject(tx.error);
     });

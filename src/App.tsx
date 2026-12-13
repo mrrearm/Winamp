@@ -31,6 +31,7 @@ import {
   SavedPlaylistRecord,
   saveNamedPlaylist,
   StoredAudioRecord,
+  syncTrackMetaAcrossSavedPlaylists,
   updateStoredAudioMeta,
 } from './storage/audioDb';
 import { EqPreset, Track, VisualizerMode, WindowId, WindowPosition } from './types/winamp';
@@ -869,8 +870,6 @@ export default function App() {
             if (!firstLinkedId) firstLinkedId = matched.id;
             return {
               ...matched,
-              artist: existing.artist !== 'Artista Sconosciuto' ? existing.artist : matched.artist,
-              title: existing.title || matched.title,
             };
           });
 
@@ -1112,6 +1111,8 @@ export default function App() {
               title: string;
               artist: string;
               album: string;
+              year?: string;
+              genre?: string;
               durationSec: number;
             }>;
 
@@ -1119,15 +1120,15 @@ export default function App() {
               const entry = entries[m.index];
               if (!entry || !m.url) continue;
               const fallbackMeta = parseFilenameToTrackMeta(
-                entry.extinfTitle || m.fileName || entry.fileName || 'Traccia Audio'
+                m.fileName || entry.extinfTitle || entry.fileName || 'Traccia Audio'
               );
               resolvedSlots[m.index] = {
                 id: `android-media-${m.mediaId}`,
                 artist: m.artist?.trim() || fallbackMeta.artist,
                 title: m.title?.trim() || fallbackMeta.title,
                 album: m.album?.trim() || 'Telefono Android',
-                year: String(new Date().getFullYear()),
-                genre: 'Audio Telefono',
+                year: m.year?.trim() || String(new Date().getFullYear()),
+                genre: m.genre?.trim() || 'Audio Telefono',
                 duration: m.durationSec > 0 ? m.durationSec : entry.durationSec,
                 bitrate: 192,
                 sampleRate: 44,
@@ -1162,16 +1163,20 @@ export default function App() {
               if (!matchedFile) continue;
               const blobUrl = URL.createObjectURL(matchedFile);
               const dur = await readAudioFileDuration(blobUrl);
-              const meta = parseFilenameToTrackMeta(matchedFile.name);
+              const fallbackMeta = parseFilenameToTrackMeta(matchedFile.name);
+              const embeddedTags =
+                /\.mp3$/i.test(matchedFile.name) || matchedFile.type === 'audio/mpeg'
+                  ? await readId3TagsFromBlob(matchedFile)
+                  : null;
               const id = `file-${Date.now()}-${idx}-${Math.random().toString(36).slice(2, 6)}`;
               blobUrlCacheRef.current.set(id, blobUrl);
               const track: Track = {
                 id,
-                artist: meta.artist,
-                title: meta.title,
-                album: 'MP3 Salvati',
-                year: String(new Date().getFullYear()),
-                genre: 'Audio Locale',
+                artist: embeddedTags?.artist || fallbackMeta.artist,
+                title: embeddedTags?.title || fallbackMeta.title,
+                album: embeddedTags?.album || 'MP3 Salvati',
+                year: embeddedTags?.year || String(new Date().getFullYear()),
+                genre: embeddedTags?.genre || 'Audio Locale',
                 duration: dur,
                 bitrate: 192,
                 sampleRate: 44,
@@ -1327,8 +1332,11 @@ export default function App() {
           }
         }
         await updateStoredAudioMeta(updated, taggedBlob);
-        await refreshLibraryFromDb();
       }
+
+      // Always sync edited tags across all saved playlists (works for both Web IndexedDB & Android MediaStore tracks)
+      await syncTrackMetaAcrossSavedPlaylists(updated);
+      await refreshLibraryFromDb();
 
       // On Android APK, write ID3v2.3 tags directly into the original .mp3 file on device storage
       const androidBridge = (

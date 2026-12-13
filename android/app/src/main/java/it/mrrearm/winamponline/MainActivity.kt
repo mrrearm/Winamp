@@ -542,8 +542,156 @@ class MainActivity : AppCompatActivity() {
         return out.toByteArray()
     }
 
-    private fun triggerMediaScanForUri(uri: Uri) {
+    private data class EmbeddedId3Tags(
+        val title: String = "",
+        val artist: String = "",
+        val album: String = "",
+        val year: String = "",
+        val genre: String = ""
+    )
+
+    private fun decodeId3TextPayload(bytes: ByteArray, offset: Int, length: Int): String {
+        if (length <= 1 || offset + length > bytes.size) return ""
+        val encoding = bytes[offset].toInt() and 0xFF
+        val dataStart = offset + 1
+        val dataLen = length - 1
+        if (dataLen <= 0) return ""
+
+        return try {
+            val raw = when (encoding) {
+                0 -> String(bytes, dataStart, dataLen, Charset.forName("windows-1252"))
+                1 -> {
+                    if (dataLen >= 2 && bytes[dataStart] == 0xFE.toByte() && bytes[dataStart + 1] == 0xFF.toByte()) {
+                        String(bytes, dataStart + 2, dataLen - 2, Charsets.UTF_16BE)
+                    } else if (dataLen >= 2 && bytes[dataStart] == 0xFF.toByte() && bytes[dataStart + 1] == 0xFE.toByte()) {
+                        String(bytes, dataStart + 2, dataLen - 2, Charsets.UTF_16LE)
+                    } else {
+                        String(bytes, dataStart, dataLen, Charsets.UTF_16LE)
+                    }
+                }
+                2 -> String(bytes, dataStart, dataLen, Charsets.UTF_16BE)
+                else -> String(bytes, dataStart, dataLen, Charsets.UTF_8)
+            }
+            raw.trimEnd('\u0000').trim()
+        } catch (_: Exception) {
+            ""
+        }
+    }
+
+    private fun readId3v2TagsFromUri(uri: Uri): EmbeddedId3Tags? {
+        return try {
+            val buf = ByteArray(256 * 1024)
+            var totalRead = 0
+            contentResolver.openInputStream(uri)?.use { input ->
+                while (totalRead < buf.size) {
+                    val n = input.read(buf, totalRead, buf.size - totalRead)
+                    if (n <= 0) break
+                    totalRead += n
+                }
+            }
+            if (totalRead < 10 ||
+                buf[0] != 0x49.toByte() ||
+                buf[1] != 0x44.toByte() ||
+                buf[2] != 0x33.toByte()
+            ) {
+                return null
+            }
+
+            val major = buf[3].toInt() and 0xFF
+            if (major != 3 && major != 4) return null
+            val flags = buf[5].toInt() and 0xFF
+            val tagSize = ((buf[6].toInt() and 0x7F) shl 21) or
+                ((buf[7].toInt() and 0x7F) shl 14) or
+                ((buf[8].toInt() and 0x7F) shl 7) or
+                (buf[9].toInt() and 0x7F)
+            val limit = minOf(totalRead, 10 + tagSize)
+
+            var pos = 10
+            if ((flags and 0x40) != 0 && pos + 4 <= limit) {
+                val extSize = if (major == 4) {
+                    ((buf[pos].toInt() and 0x7F) shl 21) or
+                        ((buf[pos + 1].toInt() and 0x7F) shl 14) or
+                        ((buf[pos + 2].toInt() and 0x7F) shl 7) or
+                        (buf[pos + 3].toInt() and 0x7F)
+                } else {
+                    (((buf[pos].toInt() and 0xFF) shl 24) or
+                        ((buf[pos + 1].toInt() and 0xFF) shl 16) or
+                        ((buf[pos + 2].toInt() and 0xFF) shl 8) or
+                        (buf[pos + 3].toInt() and 0xFF)) + 4
+                }
+                pos += extSize
+            }
+
+            var title = ""
+            var artist = ""
+            var album = ""
+            var year = ""
+            var genre = ""
+
+            while (pos + 10 <= limit) {
+                if (buf[pos] == 0.toByte()) break
+                val id = String(buf, pos, 4, Charsets.ISO_8859_1)
+                if (!id.matches(Regex("^[A-Z0-9]{4}$"))) break
+
+                val fSize = if (major == 4) {
+                    ((buf[pos + 4].toInt() and 0x7F) shl 21) or
+                        ((buf[pos + 5].toInt() and 0x7F) shl 14) or
+                        ((buf[pos + 6].toInt() and 0x7F) shl 7) or
+                        (buf[pos + 7].toInt() and 0x7F)
+                } else {
+                    ((buf[pos + 4].toInt() and 0xFF) shl 24) or
+                        ((buf[pos + 5].toInt() and 0xFF) shl 16) or
+                        ((buf[pos + 6].toInt() and 0xFF) shl 8) or
+                        (buf[pos + 7].toInt() and 0xFF)
+                }
+                if (fSize <= 0 || pos + 10 + fSize > limit) break
+
+                when (id) {
+                    "TIT2" -> title = decodeId3TextPayload(buf, pos + 10, fSize)
+                    "TPE1" -> artist = decodeId3TextPayload(buf, pos + 10, fSize)
+                    "TALB" -> album = decodeId3TextPayload(buf, pos + 10, fSize)
+                    "TYER", "TDRC" -> {
+                        val y = decodeId3TextPayload(buf, pos + 10, fSize)
+                        if (y.isNotBlank()) year = y.take(4)
+                    }
+                    "TCON" -> {
+                        val g = decodeId3TextPayload(buf, pos + 10, fSize)
+                            .replace(Regex("^\\(\\d+\\)"), "")
+                            .trim()
+                        if (g.isNotBlank()) genre = g
+                    }
+                }
+                pos += 10 + fSize
+            }
+
+            if (title.isBlank() && artist.isBlank() && album.isBlank() && year.isBlank() && genre.isBlank()) {
+                null
+            } else {
+                EmbeddedId3Tags(title = title, artist = artist, album = album, year = year, genre = genre)
+            }
+        } catch (_: Exception) {
+            null
+        }
+    }
+
+    private fun triggerMediaScanForUri(uri: Uri, req: PendingTagWrite) {
         try {
+            val values = ContentValues().apply {
+                if (req.title.isNotBlank()) put(MediaStore.Audio.Media.TITLE, req.title)
+                if (req.artist.isNotBlank()) put(MediaStore.Audio.Media.ARTIST, req.artist)
+                if (req.album.isNotBlank()) put(MediaStore.Audio.Media.ALBUM, req.album)
+                val yrInt = req.year.trim().toIntOrNull()
+                if (yrInt != null && yrInt in 1900..2100) {
+                    put(MediaStore.Audio.Media.YEAR, yrInt)
+                }
+            }
+            if (values.size() > 0) {
+                try {
+                    contentResolver.update(uri, values, null, null)
+                } catch (_: Exception) {
+                }
+            }
+
             @Suppress("DEPRECATION")
             val projection = arrayOf(MediaStore.Audio.Media.DATA)
             var filePath: String? = null
@@ -577,7 +725,7 @@ class MainActivity : AppCompatActivity() {
                 return
             }
 
-            triggerMediaScanForUri(req.uri)
+            triggerMediaScanForUri(req.uri, req)
             notifyWebTagWriteResult(true, "Tag ID3v2 salvati direttamente nel file MP3!")
         } catch (se: SecurityException) {
             if (!allowPermissionPrompt) {
@@ -852,14 +1000,21 @@ class MainActivity : AppCompatActivity() {
                     }
 
                     if (matched != null) {
+                        val contentUri = ContentUris.withAppendedId(
+                            MediaStore.Audio.Media.EXTERNAL_CONTENT_URI,
+                            matched.id
+                        )
+                        val liveTags = readId3v2TagsFromUri(contentUri)
                         val obj = JSONObject().apply {
                             put("index", qIndex)
                             put("mediaId", matched.id)
                             put("url", "https://appassets.androidplatform.net/local-audio/${matched.id}")
                             put("fileName", matched.displayName)
-                            put("title", matched.title)
-                            put("artist", matched.artist)
-                            put("album", matched.album)
+                            put("title", liveTags?.title?.takeIf { it.isNotBlank() } ?: matched.title)
+                            put("artist", liveTags?.artist?.takeIf { it.isNotBlank() } ?: matched.artist)
+                            put("album", liveTags?.album?.takeIf { it.isNotBlank() } ?: matched.album)
+                            put("year", liveTags?.year.orEmpty())
+                            put("genre", liveTags?.genre.orEmpty())
                             put("durationSec", matched.durationSec)
                         }
                         results.put(obj)
